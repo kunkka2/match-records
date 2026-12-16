@@ -31,7 +31,7 @@ jobs:
           cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v6
+        uses: android-actions/setup-android@v4
         with:
           java-version: '17'
 
