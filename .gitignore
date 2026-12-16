@@ -1,0 +1,15 @@
+# .gitignore for Android Project
+# ===================
+.gradle/
+.idea/
+*.iml
+local.properties
+*.class
+bin/
+obj/
+build/
+*.dex
+*.apk
+*.aab
+.DS_Store
+Thumbs.db
