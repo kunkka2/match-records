@@ -32,7 +32,7 @@ androidx_compose_material3 = { module = "androidx.compose.material3:material3" }
 androidx_compose_ui_tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx_compose_ui_test_junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx_compose_ui_test_manifest = { module = "androidx.compose.ui:ui-test-manifest" }
-androidx_compose_screenshot = { module = "androidx.compose.ui:screenshot", version.ref = "androidx_compose_screenshot" }
+androidx_compose_screenshot = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "androidx_compose_screenshot" }
 
 # AndroidX libraries
 androidx_core_ktx = { module = "androidx.core:core-ktx", version.ref = "androidx_core_ktx" }
