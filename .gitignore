@@ -19,5 +19,13 @@ tmp
 .tmp
 dist
 output
+
+
 # ai
 graphify-out/
+
+# worktrees
+.worktrees
+.worktree
+worktree
+worktrees
