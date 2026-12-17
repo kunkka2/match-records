@@ -13,3 +13,11 @@ build/
 *.aab
 .DS_Store
 Thumbs.db
+
+# tmp
+tmp
+.tmp
+dist
+output
+# ai
+graphify-out/
