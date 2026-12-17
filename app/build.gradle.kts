@@ -31,27 +31,27 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:${versions.compose_bom}")
+    val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
-    implementation("androidx.core:core-ktx:${versions.androidx_core_ktx}")
-    implementation("androidx.activity:activity-compose:${versions.androidx_activity_compose}")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:${versions.lifecycle_viewmodel_compose}")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:${versions.lifecycle_runtime_compose}")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:${versions.lifecycle_viewmodel_ktx}")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.material3:material3:${versions.compose_material3}")
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
 
-    debugImplementation("androidx.compose.ui:ui-tooling:${versions.ui_tooling}")
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Screenshot test support
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:${versions.compose_ui}")
-    androidTestImplementation("androidx.compose.ui:ui-test-manifest:${versions.compose_ui}")
-    androidTestImplementation("androidx.compose.ui:screenshot:${versions.androidx_compose_screenshot}")
-    debugImplementation("androidx.compose.ui:ui-test-junit4:${versions.compose_ui}")
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.compose.screenshot)
+    debugImplementation(libs.androidx.compose.ui.test.junit4)
 
-    screenshotTestImplementation("androidx.compose.ui:screenshot:${versions.androidx_compose_screenshot}")
+    screenshotTestImplementation(libs.androidx.compose.screenshot)
 }
