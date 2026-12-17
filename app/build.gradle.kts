@@ -31,19 +31,27 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:${versions.compose_bom}")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.activity:activity-compose:1.9.2")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6")
+    implementation("androidx.core:core-ktx:${versions.androidx_core_ktx}")
+    implementation("androidx.activity:activity-compose:${versions.androidx_activity_compose}")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:${versions.lifecycle_viewmodel_compose}")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:${versions.lifecycle_runtime_compose}")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:${versions.lifecycle_viewmodel_ktx}")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3:${versions.compose_material3}")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-tooling:${versions.ui_tooling}")
+
+    // Screenshot test support
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:${versions.compose_ui}")
+    androidTestImplementation("androidx.compose.ui:ui-test-manifest:${versions.compose_ui}")
+    androidTestImplementation("androidx.compose.ui:screenshot:${versions.androidx_compose_screenshot}")
+    debugImplementation("androidx.compose.ui:ui-test-junit4:${versions.compose_ui}")
+
+    screenshotTestImplementation("androidx.compose.ui:screenshot:${versions.androidx_compose_screenshot}")
 }

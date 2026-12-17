@@ -1,0 +1,35 @@
+[versions]
+# Compose versions (managed via BOM)
+compose_bom = "2024.09.00"
+compose_compiler = "2024.09.00"
+compose_ui = "2024.09.00"
+compose_material3 = "2024.09.00"
+
+# Testing
+compose_test = "2024.09.00"
+android_test = "1.0.0-alpha08"
+
+# Android Gradle Plugin
+agp = "8.5.2"
+kotlin = "2.0.21"
+
+# GitHub Actions
+github_actions = "1.3.0"
+
+[libraries]
+# Compose BOM is a platform, so we reference it via compose_bom above
+
+# AndroidX libraries
+androidx_core_ktx = "1.13.1"
+androidx_activity_compose = "1.9.2"
+lifecycle_viewmodel_compose = "2.8.6"
+lifecycle_runtime_compose = "2.8.6"
+lifecycle_viewmodel_ktx = "2.8.6"
+ui_tooling = "2024.09.00"
+
+# Testing
+androidx_test_core = "1.0.0-alpha08"
+androidx_compose_screenshot = "1.0.0"  # Added for screenshot testing
+
+[plugins]
+compose = "org.jetbrains.kotlin.plugin.compose"
