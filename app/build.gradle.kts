@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.android.compose.screenshot")
+    alias(libs.plugins.screenshot) 
 }
 
 android {
@@ -20,6 +20,9 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // 👇 必须开启实验性开关，否则下方不识别 screenshotTestImplementation
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -53,6 +56,4 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.compose.screenshot)
     debugImplementation(libs.androidx.compose.ui.test.junit4)
-
-    screenshotTestImplementation(libs.androidx.compose.screenshot)
 }

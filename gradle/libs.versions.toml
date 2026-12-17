@@ -47,3 +47,4 @@ androidx_test_core = { module = "androidx.test:core", version.ref = "android_tes
 
 [plugins]
 compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+screenshot = { id = "com.android.compose.screenshot", version.ref = "screenshot" }
