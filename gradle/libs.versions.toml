@@ -11,6 +11,7 @@ lifecycle_viewmodel_compose = "2.8.6"
 lifecycle_runtime_compose = "2.8.6"
 lifecycle_viewmodel_ktx = "2.8.6"
 androidx_compose_screenshot = "1.0.0"
+screenshot = "0.0.1-alpha07" # 与 AGP 8.5.2 兼容的版本
 
 # Testing
 compose_test = "2024.09.00"
