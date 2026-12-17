@@ -40,4 +40,4 @@ kotlinx_coroutines_android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 androidx_test_core = { module = "androidx.test:core", version.ref = "android_test" }
 
 [plugins]
-compose = "org.jetbrains.kotlin.plugin.compose"
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
