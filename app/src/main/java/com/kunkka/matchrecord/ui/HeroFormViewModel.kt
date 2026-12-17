@@ -27,7 +27,10 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
     init {
         viewModelScope.launch {
             heroes = repo.loadCached()
-            status = if (heroes.isEmpty()) "暂无本地数据，请点击拉取" else "已加载本地数据，共 ${heroes.size} 条"
+            val cacheFile = repo.cacheFile
+            val cacheUpdatedTime = if (cacheFile.exists()) cacheFile.lastModifiedTime() else -1L
+            val cacheUpdatedTimeStr = if (cacheFile.exists()) java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(cacheFile.lastModified())) else "未知"
+            status = if (heroes.isEmpty()) "暂无本地数据，请点击拉取" else "已加载本地数据，共 ${heroes.size} 条（更新时间：$cacheUpdatedTimeStr）"
         }
     }
 

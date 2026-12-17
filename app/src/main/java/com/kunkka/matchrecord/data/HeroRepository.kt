@@ -48,6 +48,12 @@ class HeroRepository(context: Context) {
         if (cacheFile.exists()) parse(cacheFile.readText()) else emptyList()
     }
 
+    /** 返回缓存文件的创建时间（毫秒）。 */
+    fun cacheFileCreationTime(): Long = cacheFile.createdTime
+
+    /** 返回缓存文件的最后修改时间（毫秒），用于显示缓存更新的时间。 */
+    fun cacheFileLastModifiedTime(): Long = cacheFile.lastModifiedTime()
+
     companion object {
         const val DEFAULT_URL =
             "https://raw.githubusercontent.com/odota/dotaconstants/refs/heads/master/build/heroes.json"
