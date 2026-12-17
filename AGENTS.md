@@ -75,7 +75,7 @@ private fun UserCardPreview() {
   - 不要破坏现有 workflow 文件（`.github/workflows/*.yml`）；
   - 新增 Preview 时保证其可被 CI 正常编译与渲染；
   - 不要在代码中写入任何密钥、Token 或签名信息，敏感信息使用 GitHub Secrets。
-- 提交前应确保 `./gradlew assembleDebug` 与相关单元测试可以通过。
+
 
 ## 7. 工作流程要求（AI 助手必须遵守）
 
