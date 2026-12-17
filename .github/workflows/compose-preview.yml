@@ -28,26 +28,13 @@ jobs:
           cache: gradle
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: cicd-gradle-${runner.os}-${hashFiles('**/*.gradle*')}
-          restore-keys: |
-            cicd-gradle-${runner.os}-
-      - name: Render Compose Preview
-        uses: android-actions/compose-preview-action@v3
-        with:
-          module: app
-          # The preview function name defined in your source code
-          preview: HeroFormScreen
-          # Optional: output directory for screenshots
-          output-directory: app/build/outputs/preview
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Update Reference Screenshots
+        run: ./gradlew updateDebugScreenshotTest
 
       - name: Upload Preview Screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: compose-previews
-          path: app/build/outputs/preview/*
+          name: compose-preview-images
+          path: '**/src/screenshotTest*/reference/**/*.png'
