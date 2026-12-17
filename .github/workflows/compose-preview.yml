@@ -14,9 +14,6 @@ jobs:
       contents: write
       pages: write
       id-token: write
-
-    defaults:
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
