@@ -27,7 +27,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
-@PreviewTest // 👈 缺了这个注解不会生成任何截图！
 @Preview(showBackground = true)
 @Composable
 fun HeroFormScreen(vm: HeroFormViewModel = viewModel()) {
