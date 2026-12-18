@@ -4,10 +4,41 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.ui.HeroFormScreen
+import com.kunkka.matchrecord.ui.MatchEditScreen
+import com.kunkka.matchrecord.ui.MatchEditViewModel
+
+private enum class AppDestination {
+    MATCH_EDITOR,
+    HERO_DATA
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,10 +46,108 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                Surface(modifier = Modifier) {
-                    HeroFormScreen()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    MatchRecordApp()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MatchRecordApp(
+    matchEditViewModel: MatchEditViewModel = viewModel()
+) {
+    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.MATCH_EDITOR) }
+
+    LaunchedEffect(selectedDestination) {
+        if (selectedDestination == AppDestination.MATCH_EDITOR) {
+            matchEditViewModel.refreshHeroes()
+        }
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedDestination == AppDestination.MATCH_EDITOR,
+                    onClick = { selectedDestination = AppDestination.MATCH_EDITOR },
+                    icon = { MatchEditorNavIcon() },
+                    label = { Text(stringResource(R.string.nav_match_editor)) }
+                )
+                NavigationBarItem(
+                    selected = selectedDestination == AppDestination.HERO_DATA,
+                    onClick = { selectedDestination = AppDestination.HERO_DATA },
+                    icon = { HeroDataNavIcon() },
+                    label = { Text(stringResource(R.string.nav_hero_data)) }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+        ) {
+            when (selectedDestination) {
+                AppDestination.MATCH_EDITOR -> MatchEditScreen(vm = matchEditViewModel)
+                AppDestination.HERO_DATA -> HeroFormScreen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchEditorNavIcon(modifier: Modifier = Modifier) {
+    val tint = LocalContentColor.current
+    Canvas(modifier = modifier.size(20.dp)) {
+        val stroke = Stroke(width = 1.8.dp.toPx())
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(2.dp.toPx(), 2.dp.toPx()),
+            size = Size(16.dp.toPx(), 16.dp.toPx()),
+            cornerRadius = CornerRadius(3.dp.toPx()),
+            style = stroke
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 7.dp.toPx()),
+            end = Offset(14.dp.toPx(), 7.dp.toPx()),
+            strokeWidth = 1.8.dp.toPx()
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 11.dp.toPx()),
+            end = Offset(14.dp.toPx(), 11.dp.toPx()),
+            strokeWidth = 1.8.dp.toPx()
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 15.dp.toPx()),
+            end = Offset(11.dp.toPx(), 15.dp.toPx()),
+            strokeWidth = 1.8.dp.toPx()
+        )
+    }
+}
+
+@Composable
+private fun HeroDataNavIcon(modifier: Modifier = Modifier) {
+    val tint = LocalContentColor.current
+    Canvas(modifier = modifier.size(20.dp)) {
+        val stroke = Stroke(width = 1.8.dp.toPx())
+        drawOval(
+            color = tint,
+            topLeft = Offset(3.dp.toPx(), 2.dp.toPx()),
+            size = Size(14.dp.toPx(), 5.dp.toPx()),
+            style = stroke
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(3.dp.toPx(), 5.dp.toPx()),
+            size = Size(14.dp.toPx(), 13.dp.toPx()),
+            cornerRadius = CornerRadius(3.dp.toPx()),
+            style = stroke
+        )
     }
 }

@@ -15,4 +15,61 @@
     <string name="unknown_error">Unknown error</string>
     <string name="preview_waiting_status">Waiting to fetch</string>
     <string name="preview_success_status">Successfully fetched 2 heroes</string>
+
+    <!-- Navigation -->
+    <string name="nav_match_editor">Match Editor</string>
+    <string name="nav_hero_data">Hero Data</string>
+
+    <!-- Match Record Editor -->
+    <string name="match_record_editor_title">Match Record Editor</string>
+    <string name="section_hero_draft">Hero Draft</string>
+    <string name="section_hero_draft_hint">Pick 5 heroes for each side and mark your hero.</string>
+    <string name="team_radiant">Radiant</string>
+    <string name="team_dire">Dire</string>
+    <string name="team_picks_count">%1$d / 5</string>
+    <string name="hero_slot_label">Hero %1$d</string>
+    <string name="select_hero_placeholder">Tap to select hero</string>
+    <string name="current_player_short">Me</string>
+    <string name="confirm_current_player">This is my hero (Current Player)</string>
+    <string name="no_cached_heroes_hint">No cached heroes loaded. Fetch heroes in Hero Data or enter a hero name manually.</string>
+
+    <!-- Hero Picker Dialog -->
+    <string name="pick_hero_dialog_title">%1$s - Hero %2$d</string>
+    <string name="search_or_enter_hero">Search or enter hero name</string>
+    <string name="already_picked_tag">Picked</string>
+    <string name="no_matching_heroes">No matching heroes found. Tap Confirm to use entered name.</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Time & Duration -->
+    <string name="section_match_timing">Match Timing</string>
+    <string name="start_time_label">Start Time</string>
+    <string name="end_time_label">End Time</string>
+    <string name="time_input_placeholder">YYYY-MM-DD HH:mm</string>
+    <string name="use_current_time">Now</string>
+    <string name="duration_label">Match Duration (min)</string>
+    <string name="duration_placeholder">Auto (End - Start)</string>
+    <string name="duration_auto_helper">Auto-calculated from End - Start (%1$d min)</string>
+    <string name="duration_manual_helper">Custom duration</string>
+    <string name="duration_auto_reset">Auto</string>
+    <string name="invalid_time_format_error">Use format YYYY-MM-DD HH:mm</string>
+    <string name="end_before_start_error">End time must not be earlier than start time</string>
+    <string name="invalid_duration_error">Enter a non-negative integer</string>
+
+    <!-- Match Result -->
+    <string name="section_match_result">Match Result</string>
+    <string name="result_win">Win</string>
+    <string name="result_loss">Loss</string>
+
+    <!-- Actions & Status -->
+    <string name="save_match_record">Save Match Record</string>
+    <string name="reset_match_form">Reset</string>
+    <string name="match_saved_status">Match saved (%1$d total records)</string>
+    <string name="match_save_failed_status">Failed to save match: %1$s</string>
+    <string name="validation_fix_errors">Please fix invalid time or duration fields before saving.</string>
+    <string name="validation_pick_at_least_one">Select at least one hero or enter match details before saving.</string>
+
+    <!-- Match Editor Previews -->
+    <string name="preview_match_saved_status">Match saved (1 total records)</string>
 </resources>
