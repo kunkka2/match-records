@@ -33,7 +33,7 @@ jobs:
       - name: Update Reference Screenshots
         run: ./gradlew updateDebugScreenshotTest
       - name: Debug - Find generated PNGs
-        run: find . -name "*.png" -not -path "*/res/*"
+        run: find . -name "*.png" -not -path "./"
       - name: Upload Preview Screenshots
         uses: actions/upload-artifact@v4
         with:
