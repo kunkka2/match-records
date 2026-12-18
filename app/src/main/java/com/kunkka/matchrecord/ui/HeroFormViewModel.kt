@@ -6,12 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
 import com.kunkka.matchrecord.data.HeroRepository
 import kotlinx.coroutines.launch
 
 class HeroFormViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val app = application
     private val repo = HeroRepository(application)
 
     var url by mutableStateOf(repo.sourceUrl)
@@ -35,9 +37,13 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
                         java.util.Locale.getDefault()
                     ).format(java.util.Date(cacheUpdatedTime))
                 } else {
-                    "未知"
+                    app.getString(R.string.unknown)
                 }
-            status = if (heroes.isEmpty()) "暂无本地数据，请点击拉取" else "已加载本地数据，共 ${heroes.size} 条（更新时间：$cacheUpdatedTimeStr）"
+            status = if (heroes.isEmpty()) {
+                app.getString(R.string.no_local_data)
+            } else {
+                app.getString(R.string.loaded_local_data, heroes.size, cacheUpdatedTimeStr)
+            }
         }
     }
 
@@ -49,16 +55,19 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
         if (loading || url.isBlank()) return
         viewModelScope.launch {
             loading = true
-            status = "拉取中…"
+            status = app.getString(R.string.fetching_data)
             runCatching {
                 repo.sourceUrl = url.trim()
                 repo.fetchAndCache(url.trim())
             }.onSuccess { count ->
                 heroes = repo.loadCached()
                 selected = null
-                status = "拉取成功，共 $count 条"
+                status = app.getString(R.string.fetch_succeeded, count)
             }.onFailure { e ->
-                status = "拉取失败：${e.message ?: e::class.simpleName}"
+                status = app.getString(
+                    R.string.fetch_failed,
+                    e.message ?: e::class.simpleName ?: app.getString(R.string.unknown_error)
+                )
             }
             loading = false
         }

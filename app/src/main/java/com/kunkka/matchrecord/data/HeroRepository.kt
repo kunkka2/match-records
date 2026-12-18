@@ -12,8 +12,8 @@ import java.net.URL
 data class Hero(val id: String, val name: String)
 
 /**
- * 负责拉取远程 JSON 并缓存到本地 filesDir/heroes.json，
- * 同时保存用户配置的数据地址。
+ * Fetches remote JSON, caches it in filesDir/heroes.json,
+ * and stores the configured data URL.
  */
 class HeroRepository(context: Context) {
 
@@ -24,7 +24,7 @@ class HeroRepository(context: Context) {
         get() = prefs.getString(KEY_URL, DEFAULT_URL) ?: DEFAULT_URL
         set(value) = prefs.edit().putString(KEY_URL, value).apply()
 
-    /** 拉取远程数据并写入本地缓存，返回解析出的条数。 */
+    /** Fetches remote data, writes it to the local cache, and returns the number of parsed heroes. */
     suspend fun fetchAndCache(url: String): Int = withContext(Dispatchers.IO) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
@@ -35,7 +35,7 @@ class HeroRepository(context: Context) {
                 "HTTP ${conn.responseCode}"
             }
             val text = conn.inputStream.bufferedReader().use { it.readText() }
-            val heroes = parse(text)   // 先解析校验，成功后再落盘
+            val heroes = parse(text) // Validate the response before writing it to disk.
             cacheFile.writeText(text)
             heroes.size
         } finally {
@@ -43,12 +43,12 @@ class HeroRepository(context: Context) {
         }
     }
 
-    /** 读取本地缓存；没有缓存则返回空列表。 */
+    /** Reads the local cache, returning an empty list when no cache exists. */
     suspend fun loadCached(): List<Hero> = withContext(Dispatchers.IO) {
         if (cacheFile.exists()) parse(cacheFile.readText()) else emptyList()
     }
 
-    /** 返回缓存文件的最后修改时间（毫秒），用于显示缓存更新的时间。 */
+    /** Returns the cache file's last-modified time in milliseconds. */
     fun cacheFileLastModifiedTime(): Long =
         if (cacheFile.exists()) cacheFile.lastModified() else -1L
 
@@ -58,7 +58,7 @@ class HeroRepository(context: Context) {
         private const val KEY_URL = "source_url"
         private const val CACHE_FILE_NAME = "heroes.json"
 
-        /** 兼容两种格式：对象（key 为 id）或数组。 */
+        /** Supports both object (keyed by ID) and array formats. */
         fun parse(text: String): List<Hero> {
             val heroes = if (text.trimStart().startsWith("[")) {
                 val arr = JSONArray(text)

@@ -34,12 +34,12 @@ jobs:
         run: ./gradlew updateDebugScreenshotTest
       - name: Debug - Find generated PNGs
         run: find . -name "*.png" -not -path "./"
+      - name: Collect PNGs into flat directory
+        run: |
+            mkdir -p pngs
+            find app/build/outputs/screenshotTest-results -name "*.png" -exec cp {} pngs/ \;
       - name: Upload Preview Screenshots
         uses: actions/upload-artifact@v4
         with:
           name: compose-preview-images
-          include-hidden-files: true
-          path: |
-            **/src/**/reference/**/*.png
-            **/build/outputs/screenshotTest*/**/*.png
-            **/build/reports/screenshotTest/**
+          path: pngs/*.png

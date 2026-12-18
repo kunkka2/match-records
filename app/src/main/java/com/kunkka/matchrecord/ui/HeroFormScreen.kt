@@ -22,11 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kunkka.matchrecord.data.Hero // 请确保这里的 Hero 包名与你的实际定义一致
+import com.kunkka.matchrecord.R
+import com.kunkka.matchrecord.data.Hero
 
-// 1. 供 MainActivity 正常调用（管理真实交互状态）
+// Stateful screen used by MainActivity.
 @Composable
 fun HeroFormScreen(vm: HeroFormViewModel = viewModel()) {
     var expanded by remember { mutableStateOf(false) }
@@ -48,7 +50,7 @@ fun HeroFormScreen(vm: HeroFormViewModel = viewModel()) {
     )
 }
 
-// 2. 纯无状态 UI 组件（供 HeroFormScreen 和截图预览共同调用）
+// Stateless UI shared by the screen and screenshot previews.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HeroFormScreenContent(
@@ -57,14 +59,14 @@ fun HeroFormScreenContent(
     status: String,
     heroes: List<Hero>,
     selectedHeroName: String,
-    expanded: Boolean = false, // 👈 新增：外部可控制展开状态
-    onExpandedChange: (Boolean) -> Unit = {}, // 👈 新增：展开状态回调
+    expanded: Boolean = false,
+    onExpandedChange: (Boolean) -> Unit = {},
     onUrlChange: (String) -> Unit,
     onPullClick: () -> Unit,
     onSelectHero: (Hero) -> Unit
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("英雄数据 v0.0.1") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.hero_data_title)) }) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -76,7 +78,7 @@ fun HeroFormScreenContent(
             OutlinedTextField(
                 value = url,
                 onValueChange = onUrlChange,
-                label = { Text("数据地址") },
+                label = { Text(stringResource(R.string.data_url)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -86,7 +88,7 @@ fun HeroFormScreenContent(
                 enabled = !loading && url.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("拉取数据")
+                Text(stringResource(R.string.fetch_data))
             }
 
             if (loading) {
@@ -106,8 +108,14 @@ fun HeroFormScreenContent(
                     value = selectedHeroName,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("英雄") },
-                    placeholder = { Text(if (heroes.isEmpty()) "请先拉取数据" else "请选择") },
+                    label = { Text(stringResource(R.string.hero)) },
+                    placeholder = {
+                        Text(
+                            stringResource(
+                                if (heroes.isEmpty()) R.string.fetch_data_first else R.string.select_hero
+                            )
+                        )
+                    },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier
                         .menuAnchor()
