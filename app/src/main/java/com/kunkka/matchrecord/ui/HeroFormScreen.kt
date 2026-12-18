@@ -2,6 +2,7 @@ package com.kunkka.matchrecord.ui
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,12 +15,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.res.stringResource
@@ -45,11 +47,17 @@ fun HeroFormScreen(
     vm: HeroFormViewModel = viewModel()
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    LaunchedEffect(vm.status, vm.loading) {
+        if (!vm.loading && vm.status.isNotBlank()) {
+            Toast.makeText(context, vm.status, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     HeroFormScreenContent(
         url = vm.url,
         loading = vm.loading,
-        status = vm.status,
         heroes = vm.heroes,
         selectedHeroName = vm.heroQuery,
         expanded = expanded,
@@ -75,7 +83,6 @@ fun HeroFormScreen(
 fun HeroFormScreenContent(
     url: String,
     loading: Boolean,
-    status: String,
     heroes: List<Hero>,
     selectedHeroName: String,
     expanded: Boolean = false,
@@ -90,6 +97,7 @@ fun HeroFormScreenContent(
     val filteredHeroes = remember(heroes, selectedHeroName) {
         HeroSearchMatcher.filter(heroes, selectedHeroName)
     }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -129,11 +137,6 @@ fun HeroFormScreenContent(
             if (loading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
-
-            Text(
-                text = status,
-                style = MaterialTheme.typography.bodySmall
-            )
 
             ExposedDropdownMenuBox(
                 expanded = expanded,

@@ -2,8 +2,6 @@ package com.kunkka.matchrecord.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.res.stringResource
-import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
 
 @Preview(name = "1_Default State", showBackground = true)
@@ -12,7 +10,6 @@ fun HeroFormDefaultPreview() {
     HeroFormScreenContent(
         url = "https://example.com",
         loading = false,
-        status = stringResource(R.string.preview_waiting_status),
         heroes = emptyList(),
         selectedHeroName = "",
         expanded = false,
@@ -34,7 +31,6 @@ fun HeroFormExpandedPreview() {
     HeroFormScreenContent(
         url = "https://example.com",
         loading = false,
-        status = stringResource(R.string.preview_success_status),
         heroes = mockHeroes,
         selectedHeroName = "Kunkka",
         expanded = true,
@@ -56,7 +52,6 @@ fun HeroFormInitialsFilterPreview() {
     HeroFormScreenContent(
         url = "https://example.com",
         loading = false,
-        status = stringResource(R.string.preview_success_status),
         heroes = mockHeroes,
         selectedHeroName = "am",
         expanded = true,

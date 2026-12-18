@@ -13,8 +13,6 @@
     <string name="fetch_succeeded">Successfully fetched %1$d heroes</string>
     <string name="fetch_failed">Failed to fetch data: %1$s</string>
     <string name="unknown_error">Unknown error</string>
-    <string name="preview_waiting_status">Waiting to fetch</string>
-    <string name="preview_success_status">Successfully fetched 2 heroes</string>
 
     <!-- Navigation -->
     <string name="nav_matches">Matches</string>
@@ -106,7 +104,6 @@
     <string name="validation_pick_at_least_one">Select at least one hero or enter match details before saving.</string>
 
     <!-- Match Editor Previews -->
-    <string name="preview_match_saved_status">Match saved (1 total records)</string>
 
     <!-- Match Calendar -->
     <string name="match_calendar_title">Match Calendar</string>

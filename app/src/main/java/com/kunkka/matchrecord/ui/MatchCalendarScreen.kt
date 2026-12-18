@@ -1,5 +1,6 @@
 package com.kunkka.matchrecord.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,9 +26,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +51,13 @@ fun MatchCalendarScreen(
 ) {
     val currentMonth = YearMonth.now()
     val todayDate = LocalDate.now()
+    val context = LocalContext.current
+
+    LaunchedEffect(vm.status) {
+        if (vm.status.isNotBlank()) {
+            Toast.makeText(context, vm.status, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     MatchCalendarScreenContent(
         displayedMonth = vm.displayedMonth,
@@ -56,7 +66,6 @@ fun MatchCalendarScreen(
         dayStatsByDate = vm.dayStatsByDate,
         monthSummary = vm.monthSummary,
         loading = vm.loading,
-        status = vm.status,
         onSelectThisMonth = vm::selectThisMonth,
         onSelectLastMonth = vm::selectLastMonth,
         onPreviousMonth = vm::previousMonth,
@@ -77,7 +86,6 @@ fun MatchCalendarScreenContent(
     monthSummary: CalendarMonthSummary,
     modifier: Modifier = Modifier,
     loading: Boolean = false,
-    status: String = "",
     onSelectThisMonth: () -> Unit = {},
     onSelectLastMonth: () -> Unit = {},
     onPreviousMonth: () -> Unit = {},
@@ -130,14 +138,6 @@ fun MatchCalendarScreenContent(
                 dayStatsByDate = dayStatsByDate,
                 onDayClick = onDayClick
             )
-
-            if (status.isNotBlank()) {
-                Text(
-                    text = status,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }

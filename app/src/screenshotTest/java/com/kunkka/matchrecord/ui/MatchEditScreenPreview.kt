@@ -2,9 +2,7 @@ package com.kunkka.matchrecord.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
 import com.kunkka.matchrecord.data.HeroPick
 import com.kunkka.matchrecord.data.MatchResult
@@ -67,8 +65,7 @@ fun MatchEditPopulatedPreview() {
             endTime = "2026-12-18 14:42",
             durationInput = "42",
             isDurationManual = false,
-            result = MatchResult.WIN,
-            status = stringResource(R.string.preview_match_saved_status)
+            result = MatchResult.WIN
         )
     }
 }
