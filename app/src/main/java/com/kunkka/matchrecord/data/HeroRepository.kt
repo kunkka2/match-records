@@ -58,22 +58,52 @@ class HeroRepository(context: Context) {
         private const val KEY_URL = "source_url"
         private const val CACHE_FILE_NAME = "heroes.json"
 
+        private val LOCALIZED_NAME_OVERRIDES = mapOf(
+            "Outworld Devourer" to "Outworld Destroyer",
+            "Bex" to "Bex and Bogg"
+        )
+
+        /** Preprocesses localized hero names before constructing [Hero] entries. */
+        fun normalizeLocalizedName(localizedName: String): String {
+            val trimmed = localizedName.trim()
+            val corrected = LOCALIZED_NAME_OVERRIDES[trimmed] ?: trimmed
+            return corrected.replace('-', ' ')
+        }
+
+        private fun parseHero(
+            obj: JSONObject,
+            id: String,
+            fallbackName: String
+        ): Hero {
+            val rawLocalized = if (obj.has("localized_name") && !obj.isNull("localized_name")) {
+                normalizeLocalizedName(obj.optString("localized_name", fallbackName))
+            } else {
+                fallbackName
+            }
+            return Hero(id = id, name = rawLocalized)
+        }
+
         /** Supports both object (keyed by ID) and array formats. */
         fun parse(text: String): List<Hero> {
             val heroes = if (text.trimStart().startsWith("[")) {
                 val arr = JSONArray(text)
                 (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
-                    Hero(
+                    parseHero(
+                        obj = o,
                         id = o.optString("id", i.toString()),
-                        name = o.optString("localized_name", o.optString("name", "#$i"))
+                        fallbackName = o.optString("name", "#$i")
                     )
                 }
             } else {
                 val obj = JSONObject(text)
                 obj.keys().asSequence().map { key ->
                     val o = obj.getJSONObject(key)
-                    Hero(id = key, name = o.optString("localized_name", key))
+                    parseHero(
+                        obj = o,
+                        id = key,
+                        fallbackName = key
+                    )
                 }.toList()
             }
             return heroes.sortedBy { it.name }
