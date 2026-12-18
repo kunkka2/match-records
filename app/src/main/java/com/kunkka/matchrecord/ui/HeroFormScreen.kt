@@ -30,7 +30,11 @@ import com.kunkka.matchrecord.data.Hero
 
 // Stateful screen used by MainActivity.
 @Composable
-fun HeroFormScreen(vm: HeroFormViewModel = viewModel()) {
+fun HeroFormScreen(
+    modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null,
+    vm: HeroFormViewModel = viewModel()
+) {
     var expanded by remember { mutableStateOf(false) }
 
     HeroFormScreenContent(
@@ -46,7 +50,9 @@ fun HeroFormScreen(vm: HeroFormViewModel = viewModel()) {
         onSelectHero = { hero ->
             vm.select(hero)
             expanded = false
-        }
+        },
+        modifier = modifier,
+        onBackClick = onBackClick
     )
 }
 
@@ -63,10 +69,22 @@ fun HeroFormScreenContent(
     onExpandedChange: (Boolean) -> Unit = {},
     onUrlChange: (String) -> Unit,
     onPullClick: () -> Unit,
-    onSelectHero: (Hero) -> Unit
+    onSelectHero: (Hero) -> Unit,
+    modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.hero_data_title)) }) }
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.hero_data_title)) },
+                navigationIcon = {
+                    if (onBackClick != null) {
+                        TopBarBackButton(onClick = onBackClick)
+                    }
+                }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier

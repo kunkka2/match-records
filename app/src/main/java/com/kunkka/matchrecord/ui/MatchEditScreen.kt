@@ -56,6 +56,8 @@ import com.kunkka.matchrecord.data.TeamSide
 @Composable
 fun MatchEditScreen(
     modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null,
+    onOpenHeroData: (() -> Unit)? = null,
     vm: MatchEditViewModel = viewModel()
 ) {
     MatchEditScreenContent(
@@ -84,6 +86,8 @@ fun MatchEditScreen(
         onSelectResult = vm::selectResult,
         onSaveClick = vm::saveMatch,
         onResetClick = vm::resetForm,
+        onBackClick = onBackClick,
+        onOpenHeroData = onOpenHeroData,
         modifier = modifier
     )
 }
@@ -117,7 +121,9 @@ fun MatchEditScreenContent(
     onResetDurationAuto: () -> Unit = {},
     onSelectResult: (MatchResult) -> Unit = {},
     onSaveClick: () -> Unit = {},
-    onResetClick: () -> Unit = {}
+    onResetClick: () -> Unit = {},
+    onBackClick: (() -> Unit)? = null,
+    onOpenHeroData: (() -> Unit)? = null
 ) {
     val validation = remember(startTime, endTime, durationInput) {
         MatchEditViewModel.validateMatchTiming(startTime, endTime, durationInput)
@@ -127,7 +133,12 @@ fun MatchEditScreenContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.match_record_editor_title)) }
+                title = { Text(stringResource(R.string.match_record_editor_title)) },
+                navigationIcon = {
+                    if (onBackClick != null) {
+                        TopBarBackButton(onClick = onBackClick)
+                    }
+                }
             )
         }
     ) { padding ->
@@ -150,12 +161,25 @@ fun MatchEditScreenContent(
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.no_cached_heroes_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(12.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_cached_heroes_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (onOpenHeroData != null) {
+                            TextButton(onClick = onOpenHeroData) {
+                                Text(stringResource(R.string.open_hero_data))
+                            }
+                        }
+                    }
                 }
             }
 

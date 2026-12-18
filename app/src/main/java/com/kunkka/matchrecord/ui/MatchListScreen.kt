@@ -48,6 +48,7 @@ fun MatchListScreen(
     onNewMatch: () -> Unit,
     onEditMatch: (MatchRecord) -> Unit,
     modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null,
     vm: MatchListViewModel = viewModel()
 ) {
     MatchListScreenContent(
@@ -66,6 +67,7 @@ fun MatchListScreen(
         onNextDay = vm::nextDay,
         onSelectToday = vm::selectToday,
         onResultClick = vm::updateMatchResult,
+        onBackClick = onBackClick,
         modifier = modifier
     )
 }
@@ -89,13 +91,19 @@ fun MatchListScreenContent(
     onPreviousDay: () -> Unit = {},
     onNextDay: () -> Unit = {},
     onSelectToday: () -> Unit = {},
-    onResultClick: (String, MatchResult) -> Unit = { _, _ -> }
+    onResultClick: (String, MatchResult) -> Unit = { _, _ -> },
+    onBackClick: (() -> Unit)? = null
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.match_list_title)) }
+                title = { Text(stringResource(R.string.match_list_title)) },
+                navigationIcon = {
+                    if (onBackClick != null) {
+                        TopBarBackButton(onClick = onBackClick)
+                    }
+                }
             )
         }
     ) { padding ->
