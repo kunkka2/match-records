@@ -58,8 +58,8 @@
     <string name="team_dire">Dire</string>
     <string name="team_picks_count">%1$d / 5</string>
     <string name="hero_slot_label">Hero %1$d</string>
-    <string name="select_hero_placeholder">Tap to select hero</string>
-    <string name="current_player_short">Me</string>
+    <string name="expand_team">Expand</string>
+    <string name="collapse_team">Collapse</string>
     <string name="confirm_current_player">This is my hero (Current Player)</string>
     <string name="no_cached_heroes_hint">No cached heroes loaded. Fetch heroes in Hero Data or enter a hero name manually.</string>
 

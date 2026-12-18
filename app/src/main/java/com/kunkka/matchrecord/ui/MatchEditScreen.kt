@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -74,7 +74,6 @@ fun MatchEditScreen(
         saving = vm.saving,
         status = vm.status,
         onSlotClick = vm::openHeroPicker,
-        onToggleCurrentPlayer = vm::toggleCurrentPlayer,
         onDismissPicker = vm::closeHeroPicker,
         onConfirmHeroPick = vm::updateHeroPick,
         onClearHeroPick = vm::clearHeroPick,
@@ -110,7 +109,6 @@ fun MatchEditScreenContent(
     saving: Boolean = false,
     status: String = "",
     onSlotClick: (TeamSide, Int) -> Unit = { _, _ -> },
-    onToggleCurrentPlayer: (TeamSide, Int, Boolean) -> Unit = { _, _, _ -> },
     onDismissPicker: () -> Unit = {},
     onConfirmHeroPick: (TeamSide, Int, Hero?, String, Boolean) -> Unit = { _, _, _, _, _ -> },
     onClearHeroPick: (TeamSide, Int) -> Unit = { _, _ -> },
@@ -189,10 +187,7 @@ fun MatchEditScreenContent(
                 badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 picks = radiantPicks,
-                onSlotClick = { index -> onSlotClick(TeamSide.RADIANT, index) },
-                onToggleCurrentPlayer = { index, checked ->
-                    onToggleCurrentPlayer(TeamSide.RADIANT, index, checked)
-                }
+                onSlotClick = { index -> onSlotClick(TeamSide.RADIANT, index) }
             )
 
             TeamDraftSection(
@@ -200,10 +195,7 @@ fun MatchEditScreenContent(
                 badgeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 picks = direPicks,
-                onSlotClick = { index -> onSlotClick(TeamSide.DIRE, index) },
-                onToggleCurrentPlayer = { index, checked ->
-                    onToggleCurrentPlayer(TeamSide.DIRE, index, checked)
-                }
+                onSlotClick = { index -> onSlotClick(TeamSide.DIRE, index) }
             )
 
             MatchTimingSection(
@@ -315,10 +307,10 @@ private fun TeamDraftSection(
     badgeContentColor: Color,
     picks: List<HeroPick>,
     onSlotClick: (Int) -> Unit,
-    onToggleCurrentPlayer: (Int, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selectedCount = picks.count { it.isSelected }
+    var expanded by remember(title) { mutableStateOf(true) }
 
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -350,17 +342,26 @@ private fun TeamDraftSection(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(
+                        stringResource(
+                            if (expanded) R.string.collapse_team else R.string.expand_team
+                        )
+                    )
+                }
             }
 
-            HorizontalDivider()
+            if (expanded) {
+                HorizontalDivider()
 
-            picks.forEachIndexed { index, pick ->
-                HeroSlotRow(
-                    slotNumber = index + 1,
-                    pick = pick,
-                    onClick = { onSlotClick(index) },
-                    onToggleCurrentPlayer = { checked -> onToggleCurrentPlayer(index, checked) }
-                )
+                picks.forEachIndexed { index, pick ->
+                    HeroSlotRow(
+                        slotNumber = index + 1,
+                        pick = pick,
+                        onClick = { onSlotClick(index) }
+                    )
+                }
             }
         }
     }
@@ -371,7 +372,6 @@ private fun HeroSlotRow(
     slotNumber: Int,
     pick: HeroPick,
     onClick: () -> Unit,
-    onToggleCurrentPlayer: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPlayer = pick.isCurrentPlayer
@@ -415,40 +415,15 @@ private fun HeroSlotRow(
                         text = if (pick.isSelected) {
                             pick.displayName
                         } else {
-                            stringResource(R.string.select_hero_placeholder)
+                            ""
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (pick.isSelected) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .clickable { onToggleCurrentPlayer(!isPlayer) }
-                .padding(end = 4.dp)
-        ) {
-            Checkbox(
-                checked = isPlayer,
-                onCheckedChange = onToggleCurrentPlayer
-            )
-            Text(
-                text = stringResource(R.string.current_player_short),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isPlayer) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
         }
     }
 }
@@ -504,7 +479,9 @@ fun HeroPickerCard(
     )
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(560.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 6.dp
@@ -537,6 +514,78 @@ fun HeroPickerCard(
                 )
             }
 
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                if (heroes.isNotEmpty()) {
+                    HorizontalDivider()
+                    if (filteredHeroes.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.no_matching_heroes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(filteredHeroes, key = { it.id }) { hero ->
+                                val isSelected = selectedHero?.id == hero.id
+                                val isPickedElsewhere = hero.id in pickedHeroIds
+                                Surface(
+                                    onClick = {
+                                        selectedHero = hero
+                                        query = hero.name
+                                    },
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                                            .fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = hero.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = if (isSelected) {
+                                                FontWeight.SemiBold
+                                            } else {
+                                                FontWeight.Normal
+                                            },
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            }
+                                        )
+                                        if (isPickedElsewhere) {
+                                            Text(
+                                                text = stringResource(R.string.already_picked_tag),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -552,68 +601,6 @@ fun HeroPickerCard(
                     text = stringResource(R.string.confirm_current_player),
                     style = MaterialTheme.typography.bodyMedium
                 )
-            }
-
-            if (heroes.isNotEmpty()) {
-                HorizontalDivider()
-                if (filteredHeroes.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.no_matching_heroes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .heightIn(max = 220.dp)
-                            .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(filteredHeroes, key = { it.id }) { hero ->
-                            val isSelected = selectedHero?.id == hero.id
-                            val isPickedElsewhere = hero.id in pickedHeroIds
-                            Surface(
-                                onClick = {
-                                    selectedHero = hero
-                                    query = hero.name
-                                },
-                                shape = MaterialTheme.shapes.small,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                                        .fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = hero.name,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                    if (isPickedElsewhere) {
-                                        Text(
-                                            text = stringResource(R.string.already_picked_tag),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
 
             Row(
