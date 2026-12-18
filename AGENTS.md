@@ -10,6 +10,7 @@
 - UI 框架：Jetpack Compose（必选）
 - 设计系统：Material Design 3（必选，Material Version 3）
 - 构建工具：Gradle 8.9
+- **界面语言：应用显示的所有文本必须为英文**（详见第 4 节）
 
 ## 2. 技术栈硬性约束（必须遵守）
 
@@ -44,7 +45,13 @@
   - 不直接在 Composable 中执行耗时操作或网络请求，应通过 ViewModel 与协程处理。
 - 状态管理推荐使用 `ViewModel` + `StateFlow`，UI 通过 `collectAsStateWithLifecycle()` 订阅。
 - 避免在 Composable 中创建不必要的对象，必要时使用 `remember` / `derivedStateOf`。
-- 所有字符串资源应放在 `res/values/strings.xml` 中，不要在 Compose 代码中硬编码用户可见文本（预览函数除外）。
+- **语言与文本要求（必须遵守）：**
+  - 应用界面显示的所有文本（标题、按钮、提示、标签、占位符、错误信息、通知、对话框、日期/数字格式提示等）**必须为英文**；
+  - 所有用户可见文本统一放在 `res/values/strings.xml` 中（英文），在代码中通过 `stringResource(R.string.xxx)` 引用，禁止在 Compose 代码中硬编码文本；
+  - 不得在界面中出现中文或其他非英文文本，包括示例数据、Preview 中的展示内容与占位文字；
+  - 不新增 `values-zh` 等其他语言的资源目录，除非用户明确要求；
+  - 无法翻译或来源为非英文的内容，需先转换为英文后再使用；
+  - 代码注释、变量名、函数名仍使用英文，注释可使用中文以便团队阅读。
 - 颜色、间距、字体应来自主题（`MaterialTheme`）或统一定义的常量，不要散落魔法数字与硬编码颜色。
 
 ## 5. Compose @Preview 规范
