@@ -43,3 +43,25 @@ fun HeroFormExpandedPreview() {
         onSelectHero = {}
     )
 }
+
+@Preview(name = "3_Initials Filter Dropdown", showBackground = true)
+@Composable
+fun HeroFormInitialsFilterPreview() {
+    val mockHeroes = listOf(
+        Hero(id = "1", name = "Anti Mage"),
+        Hero(id = "2", name = "Axe"),
+        Hero(id = "11", name = "Shadow Fiend")
+    )
+
+    HeroFormScreenContent(
+        url = "https://example.com",
+        loading = false,
+        status = stringResource(R.string.preview_success_status),
+        heroes = mockHeroes,
+        selectedHeroName = "am",
+        expanded = true,
+        onUrlChange = {},
+        onPullClick = {},
+        onSelectHero = {}
+    )
+}

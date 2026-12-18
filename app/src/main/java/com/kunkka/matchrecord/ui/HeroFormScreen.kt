@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
+import com.kunkka.matchrecord.data.HeroSearchMatcher
 
 // Stateful screen used by MainActivity.
 @Composable
@@ -42,7 +43,7 @@ fun HeroFormScreen(
         loading = vm.loading,
         status = vm.status,
         heroes = vm.heroes,
-        selectedHeroName = vm.selected?.name ?: "",
+        selectedHeroName = vm.heroQuery,
         expanded = expanded,
         onExpandedChange = { expanded = it && vm.heroes.isNotEmpty() },
         onUrlChange = vm::onUrlChange,
@@ -50,6 +51,10 @@ fun HeroFormScreen(
         onSelectHero = { hero ->
             vm.select(hero)
             expanded = false
+        },
+        onHeroQueryChange = { query ->
+            vm.onHeroQueryChange(query)
+            expanded = vm.heroes.isNotEmpty()
         },
         modifier = modifier,
         onBackClick = onBackClick
@@ -71,8 +76,12 @@ fun HeroFormScreenContent(
     onPullClick: () -> Unit,
     onSelectHero: (Hero) -> Unit,
     modifier: Modifier = Modifier,
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    onHeroQueryChange: (String) -> Unit = {}
 ) {
+    val filteredHeroes = remember(heroes, selectedHeroName) {
+        HeroSearchMatcher.filter(heroes, selectedHeroName)
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -124,8 +133,11 @@ fun HeroFormScreenContent(
             ) {
                 OutlinedTextField(
                     value = selectedHeroName,
-                    onValueChange = {},
-                    readOnly = true,
+                    onValueChange = { input ->
+                        onHeroQueryChange(HeroSearchMatcher.trimLeft(input))
+                    },
+                    readOnly = heroes.isEmpty(),
+                    singleLine = true,
                     label = { Text(stringResource(R.string.hero)) },
                     placeholder = {
                         Text(
@@ -140,10 +152,10 @@ fun HeroFormScreenContent(
                         .fillMaxWidth()
                 )
                 ExposedDropdownMenu(
-                    expanded = expanded,
+                    expanded = expanded && filteredHeroes.isNotEmpty(),
                     onDismissRequest = { onExpandedChange(false) }
                 ) {
-                    heroes.forEach { hero ->
+                    filteredHeroes.forEach { hero ->
                         DropdownMenuItem(
                             text = { Text(hero.name) },
                             onClick = { onSelectHero(hero) }

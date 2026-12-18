@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
 import com.kunkka.matchrecord.data.HeroPick
+import com.kunkka.matchrecord.data.HeroSearchMatcher
 import com.kunkka.matchrecord.data.MatchResult
 import com.kunkka.matchrecord.data.TeamSide
 
@@ -496,12 +497,7 @@ fun HeroPickerCard(
     var isCurrentPlayer by remember(initialPick) { mutableStateOf(initialPick.isCurrentPlayer) }
 
     val filteredHeroes = remember(heroes, query) {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) {
-            heroes
-        } else {
-            heroes.filter { it.name.contains(trimmed, ignoreCase = true) }
-        }
+        HeroSearchMatcher.filter(heroes, query)
     }
     val sideName = stringResource(
         if (side == TeamSide.RADIANT) R.string.team_radiant else R.string.team_dire
@@ -527,9 +523,10 @@ fun HeroPickerCard(
             OutlinedTextField(
                 value = query,
                 onValueChange = { input ->
-                    query = input
+                    val normalized = HeroSearchMatcher.trimLeft(input)
+                    query = normalized
                     selectedHero = heroes.firstOrNull {
-                        it.name.equals(input.trim(), ignoreCase = true)
+                        it.name.equals(normalized.trimEnd(), ignoreCase = true)
                     }
                 },
                 label = { Text(stringResource(R.string.search_or_enter_hero)) },

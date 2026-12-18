@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.Hero
 import com.kunkka.matchrecord.data.HeroRepository
+import com.kunkka.matchrecord.data.HeroSearchMatcher
 import kotlinx.coroutines.launch
 
 class HeroFormViewModel(application: Application) : AndroidViewModel(application) {
@@ -25,6 +26,8 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
     var heroes by mutableStateOf<List<Hero>>(emptyList())
         private set
     var selected by mutableStateOf<Hero?>(null)
+    var heroQuery by mutableStateOf("")
+        private set
 
     init {
         viewModelScope.launch {
@@ -62,6 +65,7 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
             }.onSuccess { count ->
                 heroes = repo.loadCached()
                 selected = null
+                heroQuery = ""
                 status = app.getString(R.string.fetch_succeeded, count)
             }.onFailure { e ->
                 status = app.getString(
@@ -73,7 +77,14 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun onHeroQueryChange(value: String) {
+        val normalized = HeroSearchMatcher.trimLeft(value)
+        heroQuery = normalized
+        selected = heroes.firstOrNull { it.name.equals(normalized, ignoreCase = true) }
+    }
+
     fun select(hero: Hero) {
         selected = hero
+        heroQuery = hero.name
     }
 }
