@@ -481,7 +481,7 @@ fun HeroPickerCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(560.dp),
+            .height(500.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 6.dp
