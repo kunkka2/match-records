@@ -32,9 +32,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Update Reference Screenshots
         run: ./gradlew updateDebugScreenshotTest
-
+      - name: Debug - Find generated PNGs
+        run: find . -name "*.png" -not -path "*/res/*"
       - name: Upload Preview Screenshots
         uses: actions/upload-artifact@v4
         with:
           name: compose-preview-images
-          path: '**/src/screenshotTest*/reference/**/*.png'
+          include-hidden-files: true
+          path: |
+            **/src/**/reference/**/*.png
+            **/build/outputs/screenshotTest*/**/*.png
+            **/build/reports/screenshotTest/**
