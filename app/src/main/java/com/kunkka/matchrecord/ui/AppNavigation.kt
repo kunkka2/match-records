@@ -232,18 +232,6 @@ fun AppBottomNavigationBar(
             }
         )
         NavigationBarItem(
-            selected = currentRoute == AppRoute.MATCH_EDITOR,
-            onClick = { onSelectRoute(AppRoute.MATCH_EDITOR) },
-            icon = { MatchEditorNavIcon() },
-            label = {
-                Text(
-                    text = stringResource(R.string.nav_match_editor),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        )
-        NavigationBarItem(
             selected = currentRoute == AppRoute.HERO_DATA,
             onClick = { onSelectRoute(AppRoute.HERO_DATA) },
             icon = { HeroDataNavIcon() },
@@ -355,39 +343,6 @@ private fun MatchCalendarNavIcon(modifier: Modifier = Modifier) {
             start = Offset(14.dp.toPx(), 2.dp.toPx()),
             end = Offset(14.dp.toPx(), 5.dp.toPx()),
             strokeWidth = strokeWidth
-        )
-    }
-}
-
-@Composable
-private fun MatchEditorNavIcon(modifier: Modifier = Modifier) {
-    val tint = LocalContentColor.current
-    Canvas(modifier = modifier.size(20.dp)) {
-        val stroke = Stroke(width = 1.8.dp.toPx())
-        drawRoundRect(
-            color = tint,
-            topLeft = Offset(2.dp.toPx(), 2.dp.toPx()),
-            size = Size(16.dp.toPx(), 16.dp.toPx()),
-            cornerRadius = CornerRadius(3.dp.toPx()),
-            style = stroke
-        )
-        drawLine(
-            color = tint,
-            start = Offset(6.dp.toPx(), 7.dp.toPx()),
-            end = Offset(14.dp.toPx(), 7.dp.toPx()),
-            strokeWidth = 1.8.dp.toPx()
-        )
-        drawLine(
-            color = tint,
-            start = Offset(6.dp.toPx(), 11.dp.toPx()),
-            end = Offset(14.dp.toPx(), 11.dp.toPx()),
-            strokeWidth = 1.8.dp.toPx()
-        )
-        drawLine(
-            color = tint,
-            start = Offset(6.dp.toPx(), 15.dp.toPx()),
-            end = Offset(11.dp.toPx(), 15.dp.toPx()),
-            strokeWidth = 1.8.dp.toPx()
         )
     }
 }

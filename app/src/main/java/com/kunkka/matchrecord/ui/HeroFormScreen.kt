@@ -1,10 +1,13 @@
 package com.kunkka.matchrecord.ui
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,8 +24,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.R
@@ -131,26 +139,29 @@ fun HeroFormScreenContent(
                 expanded = expanded,
                 onExpandedChange = onExpandedChange
             ) {
-                OutlinedTextField(
-                    value = selectedHeroName,
-                    onValueChange = { input ->
-                        onHeroQueryChange(HeroSearchMatcher.trimLeft(input))
-                    },
-                    readOnly = heroes.isEmpty(),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.hero)) },
-                    placeholder = {
-                        Text(
-                            stringResource(
-                                if (heroes.isEmpty()) R.string.fetch_data_first else R.string.select_hero
+                NoSuggestionsTextInput {
+                    OutlinedTextField(
+                        value = selectedHeroName,
+                        onValueChange = { input ->
+                            onHeroQueryChange(HeroSearchMatcher.trimLeft(input))
+                        },
+                        readOnly = heroes.isEmpty(),
+                        singleLine = true,
+                        keyboardOptions = HeroSearchKeyboardOptions,
+                        label = { Text(stringResource(R.string.hero)) },
+                        placeholder = {
+                            Text(
+                                stringResource(
+                                    if (heroes.isEmpty()) R.string.fetch_data_first else R.string.select_hero
+                                )
                             )
-                        )
-                    },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
-                )
+                        },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                    )
+                }
                 ExposedDropdownMenu(
                     expanded = expanded && filteredHeroes.isNotEmpty(),
                     onDismissRequest = { onExpandedChange(false) }
@@ -165,4 +176,33 @@ fun HeroFormScreenContent(
             }
         }
     }
+}
+
+internal val HeroSearchKeyboardOptions = KeyboardOptions(
+    autoCorrectEnabled = false,
+    keyboardType = KeyboardType.Text
+)
+
+/** Disables IME predictions, personalized learning, and auto-correction for text input inside [content]. */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+internal fun NoSuggestionsTextInput(content: @Composable () -> Unit) {
+    val interceptor = remember {
+        PlatformTextInputInterceptor { request, nextHandler ->
+            val wrappedRequest = PlatformTextInputMethodRequest { outAttributes ->
+                request.createInputConnection(outAttributes).also {
+                    outAttributes.inputType =
+                        (outAttributes.inputType and InputType.TYPE_TEXT_FLAG_AUTO_CORRECT.inv()) or
+                            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                    outAttributes.imeOptions =
+                        outAttributes.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+                }
+            }
+            nextHandler.startInputMethod(wrappedRequest)
+        }
+    }
+    InterceptPlatformTextInput(
+        interceptor = interceptor,
+        content = content
+    )
 }

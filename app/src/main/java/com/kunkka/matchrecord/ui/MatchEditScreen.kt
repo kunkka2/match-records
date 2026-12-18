@@ -520,19 +520,22 @@ fun HeroPickerCard(
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            OutlinedTextField(
-                value = query,
-                onValueChange = { input ->
-                    val normalized = HeroSearchMatcher.trimLeft(input)
-                    query = normalized
-                    selectedHero = heroes.firstOrNull {
-                        it.name.equals(normalized.trimEnd(), ignoreCase = true)
-                    }
-                },
-                label = { Text(stringResource(R.string.search_or_enter_hero)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            NoSuggestionsTextInput {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { input ->
+                        val normalized = HeroSearchMatcher.trimLeft(input)
+                        query = normalized
+                        selectedHero = heroes.firstOrNull {
+                            it.name.equals(normalized.trimEnd(), ignoreCase = true)
+                        }
+                    },
+                    label = { Text(stringResource(R.string.search_or_enter_hero)) },
+                    singleLine = true,
+                    keyboardOptions = HeroSearchKeyboardOptions,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
