@@ -18,6 +18,7 @@
 
     <!-- Navigation -->
     <string name="nav_matches">Matches</string>
+    <string name="nav_calendar">Calendar</string>
     <string name="nav_match_editor">Match Editor</string>
     <string name="nav_hero_data">Hero Data</string>
 
@@ -99,4 +100,23 @@
 
     <!-- Match Editor Previews -->
     <string name="preview_match_saved_status">Match saved (1 total records)</string>
+
+    <!-- Match Calendar -->
+    <string name="match_calendar_title">Match Calendar</string>
+    <string name="calendar_this_month">This Month</string>
+    <string name="calendar_last_month">Last Month</string>
+    <string name="calendar_prev_month">&lt;</string>
+    <string name="calendar_next_month">&gt;</string>
+    <string name="calendar_month_summary">%1$d Matches · %2$dW · %3$dL</string>
+    <string name="calendar_legend">M: Matches · W: Win · L: Loss · Tap a date to view matches</string>
+    <string name="calendar_day_matches">%1$dM</string>
+    <string name="calendar_day_wins">%1$dW</string>
+    <string name="calendar_day_losses">%1$dL</string>
+    <string name="calendar_weekday_mon">Mon</string>
+    <string name="calendar_weekday_tue">Tue</string>
+    <string name="calendar_weekday_wed">Wed</string>
+    <string name="calendar_weekday_thu">Thu</string>
+    <string name="calendar_weekday_fri">Fri</string>
+    <string name="calendar_weekday_sat">Sat</string>
+    <string name="calendar_weekday_sun">Sun</string>
 </resources>
