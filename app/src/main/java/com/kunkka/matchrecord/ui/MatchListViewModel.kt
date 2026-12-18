@@ -121,6 +121,25 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Deletes a saved match from local storage and the visible state. */
+    fun deleteMatch(recordId: String) {
+        viewModelScope.launch {
+            runCatching {
+                matchRepo.deleteMatch(recordId)
+            }.onSuccess { deleted ->
+                if (deleted) {
+                    allMatches = allMatches.filterNot { it.id == recordId }
+                    status = app.getString(R.string.match_deleted_status)
+                }
+            }.onFailure { e ->
+                status = app.getString(
+                    R.string.match_delete_failed_status,
+                    e.message ?: e::class.simpleName ?: app.getString(R.string.unknown_error)
+                )
+            }
+        }
+    }
+
     companion object {
         val DATE_FORMATTER: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)

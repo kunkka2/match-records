@@ -34,6 +34,20 @@ class MatchRecordRepository(context: Context) {
         loadMatchesInternal()
     }
 
+    /** Deletes a saved match by ID and returns whether a record was removed. */
+    suspend fun deleteMatch(recordId: String): Boolean = withContext(Dispatchers.IO) {
+        val existing = loadMatchesInternal()
+        val remaining = existing.filterNot { it.id == recordId }
+        if (remaining.size == existing.size) {
+            return@withContext false
+        }
+
+        val array = JSONArray()
+        remaining.forEach { array.put(it.toJson()) }
+        storageFile.writeText(array.toString())
+        true
+    }
+
     private fun loadMatchesInternal(): List<MatchRecord> {
         if (!storageFile.exists()) return emptyList()
         val text = storageFile.readText()

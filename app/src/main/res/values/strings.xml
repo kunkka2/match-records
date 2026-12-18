@@ -49,6 +49,11 @@
     <string name="no_matches_at_all">No matches recorded yet. Tap New Match to begin.</string>
     <string name="match_result_updated_status">Result updated</string>
     <string name="match_result_update_failed_status">Failed to update result: %1$s</string>
+    <string name="match_deleted_status">Match deleted</string>
+    <string name="match_delete_failed_status">Failed to delete match: %1$s</string>
+    <string name="delete_match_title">Delete match?</string>
+    <string name="delete_match_confirmation">This match record will be permanently deleted.</string>
+    <string name="action_delete">Delete</string>
 
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>

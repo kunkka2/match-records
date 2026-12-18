@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -67,6 +72,7 @@ fun MatchListScreen(
         onNextDay = vm::nextDay,
         onSelectToday = vm::selectToday,
         onResultClick = vm::updateMatchResult,
+        onDeleteMatch = vm::deleteMatch,
         onBackClick = onBackClick,
         modifier = modifier
     )
@@ -92,8 +98,11 @@ fun MatchListScreenContent(
     onNextDay: () -> Unit = {},
     onSelectToday: () -> Unit = {},
     onResultClick: (String, MatchResult) -> Unit = { _, _ -> },
+    onDeleteMatch: (String) -> Unit = {},
     onBackClick: (() -> Unit)? = null
 ) {
+    var pendingDelete by remember { mutableStateOf<MatchRecord?>(null) }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -176,7 +185,8 @@ fun MatchListScreenContent(
                         MatchHistoryCard(
                             record = record,
                             onEditClick = { onEditMatch(record) },
-                            onResultClick = { clicked -> onResultClick(record.id, clicked) }
+                            onResultClick = { clicked -> onResultClick(record.id, clicked) },
+                            onDeleteClick = { pendingDelete = record }
                         )
                     }
                 }
@@ -189,6 +199,32 @@ fun MatchListScreenContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+
+        pendingDelete?.let { record ->
+            AlertDialog(
+                onDismissRequest = { pendingDelete = null },
+                title = { Text(stringResource(R.string.delete_match_title)) },
+                text = { Text(stringResource(R.string.delete_match_confirmation)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onDeleteMatch(record.id)
+                            pendingDelete = null
+                        }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_delete),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDelete = null }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                }
+            )
         }
     }
 }
@@ -305,6 +341,7 @@ private fun MatchHistoryCard(
     record: MatchRecord,
     onEditClick: () -> Unit,
     onResultClick: (MatchResult) -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val playerPick = record.currentPlayerPick()
@@ -415,12 +452,22 @@ private fun MatchHistoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
-                TextButton(
-                    onClick = onEditClick,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                ) {
-                    Text(stringResource(R.string.edit_match))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = onEditClick,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text(stringResource(R.string.edit_match))
+                    }
+                    TextButton(
+                        onClick = onDeleteClick,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_delete),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
 
