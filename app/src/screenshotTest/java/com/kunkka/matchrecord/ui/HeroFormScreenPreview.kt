@@ -25,8 +25,8 @@ fun HeroFormDefaultPreview() {
 fun HeroFormExpandedPreview() {
     // ⚠️ 请根据你 HeroRepository.kt 中 Hero 的实际字段调整构造参数
     val mockHeroes = listOf(
-        Hero(id = 1, name = "Kunkka"),
-        Hero(id = 2, name = "Shadow Fiend")
+        Hero(id = "1", name = "Kunkka"),
+        Hero(id = "2", name = "Shadow Fiend")
     )
 
     HeroFormScreenContent(
