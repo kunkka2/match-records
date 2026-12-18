@@ -17,8 +17,35 @@
     <string name="preview_success_status">Successfully fetched 2 heroes</string>
 
     <!-- Navigation -->
+    <string name="nav_matches">Matches</string>
     <string name="nav_match_editor">Match Editor</string>
     <string name="nav_hero_data">Hero Data</string>
+
+    <!-- Match List -->
+    <string name="match_list_title">Match History</string>
+    <string name="new_match">New Match</string>
+    <string name="filter_by_day">By Day</string>
+    <string name="filter_all_days">All Days</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_prev_day">&lt;</string>
+    <string name="filter_next_day">&gt;</string>
+    <string name="filter_today_suffix">%1$s (Today)</string>
+    <string name="matches_count">%1$d matches</string>
+    <string name="match_status_ongoing">In Progress</string>
+    <string name="match_status_finished">Finished</string>
+    <string name="player_hero_unmarked">Player hero not marked</string>
+    <string name="match_time_range">%1$s – %2$s</string>
+    <string name="match_time_started">Started %1$s</string>
+    <string name="match_time_ended">Ended %1$s</string>
+    <string name="match_time_unscheduled">Time not set</string>
+    <string name="match_duration_minutes">%1$d min</string>
+    <string name="match_draft_summary">Radiant %1$d/5 · Dire %2$d/5</string>
+    <string name="match_result_pending">Result pending</string>
+    <string name="edit_match">Edit</string>
+    <string name="no_matches_for_day">No matches recorded for this day.</string>
+    <string name="no_matches_at_all">No matches recorded yet. Tap New Match to begin.</string>
+    <string name="match_result_updated_status">Result updated</string>
+    <string name="match_result_update_failed_status">Failed to update result: %1$s</string>
 
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>

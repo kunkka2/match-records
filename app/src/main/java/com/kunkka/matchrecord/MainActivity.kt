@@ -34,8 +34,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.ui.HeroFormScreen
 import com.kunkka.matchrecord.ui.MatchEditScreen
 import com.kunkka.matchrecord.ui.MatchEditViewModel
+import com.kunkka.matchrecord.ui.MatchListScreen
+import com.kunkka.matchrecord.ui.MatchListViewModel
 
 private enum class AppDestination {
+    MATCH_LIST,
     MATCH_EDITOR,
     HERO_DATA
 }
@@ -56,13 +59,16 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MatchRecordApp(
+    matchListViewModel: MatchListViewModel = viewModel(),
     matchEditViewModel: MatchEditViewModel = viewModel()
 ) {
-    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.MATCH_EDITOR) }
+    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.MATCH_LIST) }
 
     LaunchedEffect(selectedDestination) {
-        if (selectedDestination == AppDestination.MATCH_EDITOR) {
-            matchEditViewModel.refreshHeroes()
+        when (selectedDestination) {
+            AppDestination.MATCH_LIST -> matchListViewModel.refreshMatches()
+            AppDestination.MATCH_EDITOR -> matchEditViewModel.refreshHeroes()
+            AppDestination.HERO_DATA -> Unit
         }
     }
 
@@ -70,6 +76,12 @@ private fun MatchRecordApp(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar {
+                NavigationBarItem(
+                    selected = selectedDestination == AppDestination.MATCH_LIST,
+                    onClick = { selectedDestination = AppDestination.MATCH_LIST },
+                    icon = { MatchListNavIcon() },
+                    label = { Text(stringResource(R.string.nav_matches)) }
+                )
                 NavigationBarItem(
                     selected = selectedDestination == AppDestination.MATCH_EDITOR,
                     onClick = { selectedDestination = AppDestination.MATCH_EDITOR },
@@ -91,10 +103,50 @@ private fun MatchRecordApp(
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             when (selectedDestination) {
+                AppDestination.MATCH_LIST -> MatchListScreen(
+                    vm = matchListViewModel,
+                    onNewMatch = {
+                        matchEditViewModel.resetForm()
+                        selectedDestination = AppDestination.MATCH_EDITOR
+                    },
+                    onEditMatch = { record ->
+                        matchEditViewModel.loadMatch(record)
+                        selectedDestination = AppDestination.MATCH_EDITOR
+                    }
+                )
                 AppDestination.MATCH_EDITOR -> MatchEditScreen(vm = matchEditViewModel)
                 AppDestination.HERO_DATA -> HeroFormScreen()
             }
         }
+    }
+}
+
+@Composable
+private fun MatchListNavIcon(modifier: Modifier = Modifier) {
+    val tint = LocalContentColor.current
+    Canvas(modifier = modifier.size(20.dp)) {
+        val strokeWidth = 1.8.dp.toPx()
+        drawCircle(color = tint, radius = 1.5.dp.toPx(), center = Offset(4.dp.toPx(), 5.dp.toPx()))
+        drawLine(
+            color = tint,
+            start = Offset(8.dp.toPx(), 5.dp.toPx()),
+            end = Offset(17.dp.toPx(), 5.dp.toPx()),
+            strokeWidth = strokeWidth
+        )
+        drawCircle(color = tint, radius = 1.5.dp.toPx(), center = Offset(4.dp.toPx(), 10.dp.toPx()))
+        drawLine(
+            color = tint,
+            start = Offset(8.dp.toPx(), 10.dp.toPx()),
+            end = Offset(17.dp.toPx(), 10.dp.toPx()),
+            strokeWidth = strokeWidth
+        )
+        drawCircle(color = tint, radius = 1.5.dp.toPx(), center = Offset(4.dp.toPx(), 15.dp.toPx()))
+        drawLine(
+            color = tint,
+            start = Offset(8.dp.toPx(), 15.dp.toPx()),
+            end = Offset(17.dp.toPx(), 15.dp.toPx()),
+            strokeWidth = strokeWidth
+        )
     }
 }
 

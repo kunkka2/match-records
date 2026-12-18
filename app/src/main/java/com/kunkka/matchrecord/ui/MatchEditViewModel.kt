@@ -175,6 +175,31 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         result = if (result == selected) null else selected
     }
 
+    /** Loads an existing [MatchRecord] into the editor form. */
+    fun loadMatch(record: MatchRecord) {
+        radiantPicks = normalizeTeamPicks(record.radiantPicks)
+        direPicks = normalizeTeamPicks(record.direPicks)
+        startTime = record.startTime
+        endTime = record.endTime
+        val autoDiff = computeDurationMinutes(record.startTime, record.endTime)?.takeIf { it >= 0L }
+        if (record.durationMinutes != null) {
+            durationInput = record.durationMinutes.toString()
+            isDurationManual = autoDiff == null || record.durationMinutes != autoDiff
+        } else {
+            durationInput = autoDiff?.toString() ?: ""
+            isDurationManual = false
+        }
+        result = record.result
+        activePicker = null
+        status = ""
+        currentRecordId = record.id
+    }
+
+    private fun normalizeTeamPicks(picks: List<HeroPick>): List<HeroPick> =
+        List(MatchRecordRepository.TEAM_SIZE) { index ->
+            picks.getOrElse(index) { HeroPick() }
+        }
+
     fun resetForm() {
         radiantPicks = emptyTeamPicks()
         direPicks = emptyTeamPicks()

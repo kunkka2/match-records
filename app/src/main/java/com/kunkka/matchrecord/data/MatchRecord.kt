@@ -1,5 +1,13 @@
 package com.kunkka.matchrecord.data
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.util.Locale
+
 /** Represents the two competing sides in a match. */
 enum class TeamSide {
     RADIANT,
@@ -41,4 +49,43 @@ data class MatchRecord(
     val durationMinutes: Long?,
     val result: MatchResult?,
     val updatedAt: Long = System.currentTimeMillis()
-)
+) {
+    /** True when the match has no end time recorded yet (still in progress). */
+    val isOngoing: Boolean
+        get() = endTime.isBlank()
+
+    /** Returns the team side and pick marked as the current player, or null if unmarked. */
+    fun currentPlayerPick(): Pair<TeamSide, HeroPick>? {
+        radiantPicks.firstOrNull { it.isCurrentPlayer }?.let { return TeamSide.RADIANT to it }
+        direPicks.firstOrNull { it.isCurrentPlayer }?.let { return TeamSide.DIRE to it }
+        return null
+    }
+
+    /** Resolves the primary timestamp for sorting (startTime, else endTime, else updatedAt). */
+    fun resolveSortTimestampMillis(zoneId: ZoneId = ZoneId.systemDefault()): Long {
+        val dt = parseDateTime(startTime) ?: parseDateTime(endTime)
+        return dt?.atZone(zoneId)?.toInstant()?.toEpochMilli() ?: updatedAt
+    }
+
+    /** Resolves the calendar date used for daily filtering. */
+    fun resolveDate(zoneId: ZoneId = ZoneId.systemDefault()): LocalDate {
+        val dt = parseDateTime(startTime) ?: parseDateTime(endTime)
+        return dt?.toLocalDate() ?: Instant.ofEpochMilli(updatedAt).atZone(zoneId).toLocalDate()
+    }
+
+    companion object {
+        val MATCH_TIME_FORMATTER: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)
+
+        fun parseDateTime(value: String): LocalDateTime? {
+            val trimmed = value.trim()
+            if (trimmed.isEmpty()) return null
+            return try {
+                LocalDateTime.parse(trimmed, MATCH_TIME_FORMATTER)
+            } catch (_: DateTimeParseException) {
+                null
+            }
+        }
+    }
+}
+
