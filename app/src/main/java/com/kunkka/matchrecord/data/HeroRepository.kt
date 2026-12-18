@@ -48,11 +48,9 @@ class HeroRepository(context: Context) {
         if (cacheFile.exists()) parse(cacheFile.readText()) else emptyList()
     }
 
-    /** 返回缓存文件的创建时间（毫秒）。 */
-    fun cacheFileCreationTime(): Long = cacheFile.createdTime
-
     /** 返回缓存文件的最后修改时间（毫秒），用于显示缓存更新的时间。 */
-    fun cacheFileLastModifiedTime(): Long = cacheFile.lastModifiedTime()
+    fun cacheFileLastModifiedTime(): Long =
+        if (cacheFile.exists()) cacheFile.lastModified() else -1L
 
     companion object {
         const val DEFAULT_URL =
