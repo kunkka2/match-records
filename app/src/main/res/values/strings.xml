@@ -61,7 +61,6 @@
     <string name="no_cached_heroes_hint">No cached heroes loaded. Fetch heroes in Hero Data or enter a hero name manually.</string>
 
     <!-- Hero Picker Dialog -->
-    <string name="pick_hero_dialog_title">%1$s - Hero %2$d</string>
     <string name="search_or_enter_hero">Search or enter hero name</string>
     <string name="already_picked_tag">Picked</string>
     <string name="no_matching_heroes">No matching heroes found. Tap Confirm to use entered name.</string>

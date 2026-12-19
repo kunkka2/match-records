@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -496,10 +497,28 @@ fun HeroPickerCard(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.pick_hero_dialog_title, sideName, slotIndex + 1),
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = sideName,
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                Text(
+                    text = stringResource(R.string.action_confirm),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .clickable(
+                            role = Role.Button,
+                            onClick = { onConfirm(selectedHero, query, isCurrentPlayer) }
+                        )
+                )
+            }
 
             NoSuggestionsTextInput {
                 OutlinedTextField(
@@ -624,12 +643,6 @@ fun HeroPickerCard(
                 }
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_cancel))
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Button(
-                    onClick = { onConfirm(selectedHero, query, isCurrentPlayer) }
-                ) {
-                    Text(stringResource(R.string.action_confirm))
                 }
             }
         }
