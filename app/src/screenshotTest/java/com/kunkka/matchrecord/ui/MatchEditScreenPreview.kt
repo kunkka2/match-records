@@ -71,19 +71,20 @@ fun MatchEditPopulatedPreview() {
     }
 }
 
-@Preview(name = "3_Hero Picker Dialog", showBackground = true)
+@Preview(name = "3_Inline Hero Picker", showBackground = true, heightDp = 1360)
 @Composable
 fun MatchEditHeroPickerPreview() {
     MaterialTheme(colorScheme = darkColorScheme()) {
-        HeroPickerCard(
-            side = TeamSide.RADIANT,
-            slotIndex = 0,
+        MatchEditScreenContent(
             heroes = previewHeroes,
-            initialPick = HeroPick(hero = previewHeroes[0], isCurrentPlayer = true),
-            pickedHeroIds = setOf("11", "14"),
-            onDismiss = {},
-            onClear = {},
-            onConfirm = { _, _, _ -> }
+            radiantPicks = MatchEditViewModel.emptyTeamPicks(),
+            direPicks = MatchEditViewModel.emptyTeamPicks(),
+            startTime = "",
+            endTime = "",
+            durationInput = "",
+            isDurationManual = false,
+            result = null,
+            activePicker = HeroPickerTarget(TeamSide.RADIANT, 0)
         )
     }
 }
