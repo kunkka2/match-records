@@ -24,6 +24,7 @@
 
     <!-- Match List -->
     <string name="new_match">New Match</string>
+    <string name="continue_editing">Continue Editing</string>
     <string name="filter_prev_day">&lt;</string>
     <string name="filter_next_day">&gt;</string>
     <string name="selected_date_match_count">%1$s [%2$d matches]</string>

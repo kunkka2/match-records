@@ -121,7 +121,10 @@ fun MatchRecordApp(
 
     LaunchedEffect(navigator.currentRoute) {
         when (navigator.currentRoute) {
-            AppRoute.MATCH_LIST -> matchListViewModel.refreshMatches()
+            AppRoute.MATCH_LIST -> {
+                matchEditViewModel.flushAutoSave()
+                matchListViewModel.refreshMatches()
+            }
             AppRoute.MATCH_CALENDAR -> matchCalendarViewModel.refreshMatches()
             AppRoute.MATCH_EDITOR -> matchEditViewModel.refreshHeroes()
             AppRoute.HERO_DATA -> Unit

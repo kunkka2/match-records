@@ -14,7 +14,11 @@ import com.kunkka.matchrecord.data.MatchRecord
 import com.kunkka.matchrecord.data.MatchRecordRepository
 import com.kunkka.matchrecord.data.MatchResult
 import com.kunkka.matchrecord.data.TeamSide
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -43,9 +47,20 @@ data class MatchTimingValidation(
 /** ViewModel backing [MatchEditScreen]. */
 class MatchEditViewModel(application: Application) : AndroidViewModel(application) {
 
+    private data class MatchEditSnapshot(
+        val record: MatchRecord,
+        val validation: MatchTimingValidation,
+        val hasContent: Boolean
+    )
+
     private val app = application
     private val heroRepo = HeroRepository(application)
     private val matchRepo = MatchRecordRepository(application)
+    private val persistenceMutex = Mutex()
+
+    private var autoSaveJob: Job? = null
+    private var pendingAutoSaveSnapshot: MatchEditSnapshot? = null
+    private val savedRecordIds = mutableSetOf<String>()
 
     var heroes by mutableStateOf<List<Hero>>(emptyList())
         private set
@@ -132,6 +147,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         applySlotUpdate(side, index, newPick, clearOtherPlayers = isCurrentPlayer)
         if (isCurrentPlayer) playerSide = side
         activePicker = null
+        scheduleAutoSave()
     }
 
     fun selectPlayerHero(hero: Hero?, customName: String) {
@@ -186,6 +202,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         setPicks(playerSide, updatedTargetPicks)
         clearPlayerMark(playerSide)
         status = ""
+        scheduleAutoSave()
     }
 
     fun selectPlayerSide(side: TeamSide) {
@@ -234,11 +251,13 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         )
         playerSide = side
         status = ""
+        scheduleAutoSave()
     }
 
     fun clearHeroPick(side: TeamSide, index: Int) {
         applySlotUpdate(side, index, HeroPick(), clearOtherPlayers = false)
         activePicker = null
+        scheduleAutoSave()
     }
 
     fun toggleCurrentPlayer(side: TeamSide, index: Int, checked: Boolean) {
@@ -250,44 +269,53 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
             clearOtherPlayers = checked
         )
         if (checked) playerSide = side
+        scheduleAutoSave()
     }
 
     fun onStartTimeChange(value: String) {
         startTime = value
         recalculateAutoDuration()
+        scheduleAutoSave()
     }
 
     fun onEndTimeChange(value: String) {
         endTime = value
         recalculateAutoDuration()
+        scheduleAutoSave()
     }
 
     fun setStartTimeNow() {
         startTime = currentFormattedTime()
         recalculateAutoDuration()
+        scheduleAutoSave()
     }
 
     fun setEndTimeNow() {
         endTime = currentFormattedTime()
         recalculateAutoDuration()
+        scheduleAutoSave()
     }
 
     fun onDurationChange(value: String) {
         isDurationManual = true
         durationInput = value
+        scheduleAutoSave()
     }
 
     fun resetDurationToAuto() {
         isDurationManual = false
         recalculateAutoDuration()
+        scheduleAutoSave()
     }
 
     fun selectResult(selected: MatchResult) {
         result = if (result == selected) null else selected
+        scheduleAutoSave()
     }
 
     /** Loads an existing [MatchRecord] into the editor form. */
     fun loadMatch(record: MatchRecord) {
+        flushPendingAutoSave()
         radiantPicks = normalizeTeamPicks(record.radiantPicks)
         direPicks = normalizeTeamPicks(record.direPicks)
         playerSide = when {
@@ -309,6 +337,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         activePicker = null
         status = ""
         currentRecordId = record.id
+        savedRecordIds += record.id
     }
 
     private fun normalizeTeamPicks(picks: List<HeroPick>): List<HeroPick> =
@@ -317,6 +346,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
     fun resetForm() {
+        flushPendingAutoSave()
         radiantPicks = emptyTeamPicks()
         direPicks = emptyTeamPicks()
         playerSide = TeamSide.RADIANT
@@ -332,45 +362,126 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun saveMatch() {
         if (saving) return
-        val validation = validateMatchTiming(startTime, endTime, durationInput)
-        if (validation.hasErrors) {
-            status = app.getString(R.string.validation_fix_errors)
-            return
-        }
-
-        val hasAnyHero = (radiantPicks + direPicks).any { it.isSelected }
-        val hasAnyMetadata = startTime.isNotBlank() || endTime.isNotBlank() || result != null
-        if (!hasAnyHero && !hasAnyMetadata) {
-            status = app.getString(R.string.validation_pick_at_least_one)
-            return
-        }
-
-        val parsedDuration = durationInput.trim().toLongOrNull() ?: validation.computedDurationMinutes
-
+        cancelPendingAutoSave()
+        val snapshot = createSnapshot()
         viewModelScope.launch {
-            saving = true
-            runCatching {
-                val record = MatchRecord(
-                    id = currentRecordId,
-                    radiantPicks = radiantPicks,
-                    direPicks = direPicks,
-                    startTime = startTime.trim(),
-                    endTime = endTime.trim(),
-                    durationMinutes = parsedDuration,
-                    result = result
-                )
-                matchRepo.saveMatch(record)
-            }.onSuccess { totalCount ->
-                status = app.getString(R.string.match_saved_status, totalCount)
-            }.onFailure { e ->
-                status = app.getString(
-                    R.string.match_save_failed_status,
-                    e.message ?: e::class.simpleName ?: app.getString(R.string.unknown_error)
-                )
-            }
-            saving = false
+            persistSnapshot(snapshot, automatic = false)
         }
     }
+
+    suspend fun flushAutoSave() {
+        val snapshot = pendingAutoSaveSnapshot
+        if (snapshot != null) {
+            cancelPendingAutoSave()
+            persistSnapshot(snapshot, automatic = true)
+        } else {
+            autoSaveJob?.join()
+        }
+    }
+
+    private fun scheduleAutoSave() {
+        val snapshot = createSnapshot()
+        if (pendingAutoSaveSnapshot != null) {
+            autoSaveJob?.cancel()
+        }
+        pendingAutoSaveSnapshot = snapshot
+        autoSaveJob = viewModelScope.launch {
+            delay(AUTO_SAVE_DELAY_MILLIS)
+            if (pendingAutoSaveSnapshot !== snapshot) return@launch
+            pendingAutoSaveSnapshot = null
+            persistSnapshot(snapshot, automatic = true)
+        }
+    }
+
+    private fun cancelPendingAutoSave() {
+        if (pendingAutoSaveSnapshot == null) return
+        autoSaveJob?.cancel()
+        pendingAutoSaveSnapshot = null
+        autoSaveJob = null
+    }
+
+    private fun flushPendingAutoSave() {
+        val snapshot = pendingAutoSaveSnapshot ?: return
+        cancelPendingAutoSave()
+        viewModelScope.launch {
+            persistSnapshot(snapshot, automatic = true)
+        }
+    }
+
+    private fun createSnapshot(): MatchEditSnapshot {
+        val validation = validateMatchTiming(startTime, endTime, durationInput)
+        val hasAnyHero = (radiantPicks + direPicks).any { it.isSelected }
+        val hasAnyMetadata = startTime.isNotBlank() || endTime.isNotBlank() || result != null
+        return MatchEditSnapshot(
+            record = MatchRecord(
+                id = currentRecordId,
+                radiantPicks = radiantPicks,
+                direPicks = direPicks,
+                startTime = startTime.trim(),
+                endTime = endTime.trim(),
+                durationMinutes = durationInput.trim().toLongOrNull()
+                    ?: validation.computedDurationMinutes,
+                result = result
+            ),
+            validation = validation,
+            hasContent = hasAnyHero || hasAnyMetadata
+        )
+    }
+
+    private suspend fun persistSnapshot(snapshot: MatchEditSnapshot, automatic: Boolean) {
+        persistenceMutex.lock()
+        try {
+            if (snapshot.validation.hasErrors) {
+                if (!automatic) status = app.getString(R.string.validation_fix_errors)
+                return
+            }
+            if (!snapshot.hasContent) {
+                if (!automatic) {
+                    status = app.getString(R.string.validation_pick_at_least_one)
+                    return
+                }
+                if (snapshot.record.id !in savedRecordIds) return
+
+                saving = true
+                try {
+                    matchRepo.deleteMatch(snapshot.record.id)
+                    savedRecordIds -= snapshot.record.id
+                    if (currentRecordId == snapshot.record.id) status = ""
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = saveFailureStatus(e)
+                } finally {
+                    saving = false
+                }
+                return
+            }
+
+            saving = true
+            try {
+                val totalCount = matchRepo.saveMatch(snapshot.record)
+                savedRecordIds += snapshot.record.id
+                if (automatic && currentRecordId == snapshot.record.id) status = ""
+                if (!automatic) {
+                    status = app.getString(R.string.match_saved_status, totalCount)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status = saveFailureStatus(e)
+            } finally {
+                saving = false
+            }
+        } finally {
+            persistenceMutex.unlock()
+        }
+    }
+
+    private fun saveFailureStatus(error: Exception): String =
+        app.getString(
+            R.string.match_save_failed_status,
+            error.message ?: error::class.simpleName ?: app.getString(R.string.unknown_error)
+        )
 
     private fun picksFor(side: TeamSide): List<HeroPick> =
         if (side == TeamSide.RADIANT) radiantPicks else direPicks
@@ -436,6 +547,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     companion object {
+        private const val AUTO_SAVE_DELAY_MILLIS = 500L
         private val TIME_FORMATTER: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)
 

@@ -107,6 +107,9 @@ fun MatchListScreenContent(
     onBackClick: (() -> Unit)? = null
 ) {
     var pendingDelete by remember { mutableStateOf<MatchRecord?>(null) }
+    val matchToContinue = matches.firstOrNull()?.takeIf {
+        it.isOngoing && it.result == null
+    }
 
     Scaffold(
         modifier = modifier,
@@ -127,10 +130,20 @@ fun MatchListScreenContent(
             }
 
             Button(
-                onClick = onNewMatch,
+                onClick = {
+                    if (matchToContinue != null) {
+                        onEditMatch(matchToContinue)
+                    } else {
+                        onNewMatch()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.new_match))
+                Text(
+                    stringResource(
+                        if (matchToContinue == null) R.string.new_match else R.string.continue_editing
+                    )
+                )
             }
 
             if (loading) {
