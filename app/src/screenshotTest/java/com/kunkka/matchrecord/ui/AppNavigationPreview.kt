@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,7 +17,7 @@ import java.time.LocalDate
 fun AppNavigationMatchesPreview() {
     val today = LocalDate.of(2026, 12, 18)
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
@@ -45,7 +46,7 @@ fun AppNavigationMatchesPreview() {
 @Preview(name = "2_App Navigation Shell - Editor", showBackground = true, heightDp = 960)
 @Composable
 fun AppNavigationEditorPreview() {
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {

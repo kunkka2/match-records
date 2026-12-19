@@ -1,5 +1,7 @@
 package com.kunkka.matchrecord.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.kunkka.matchrecord.data.Hero
@@ -7,16 +9,18 @@ import com.kunkka.matchrecord.data.Hero
 @Preview(name = "1_Default State", showBackground = true)
 @Composable
 fun HeroFormDefaultPreview() {
-    HeroFormScreenContent(
-        url = "https://example.com",
-        loading = false,
-        heroes = emptyList(),
-        selectedHeroName = "",
-        expanded = false,
-        onUrlChange = {},
-        onPullClick = {},
-        onSelectHero = {}
-    )
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        HeroFormScreenContent(
+            url = "https://example.com",
+            loading = false,
+            heroes = emptyList(),
+            selectedHeroName = "",
+            expanded = false,
+            onUrlChange = {},
+            onPullClick = {},
+            onSelectHero = {}
+        )
+    }
 }
 
 @Preview(name = "2_Fetched Data with Expanded Menu", showBackground = true)
@@ -28,16 +32,18 @@ fun HeroFormExpandedPreview() {
         Hero(id = "2", name = "Shadow Fiend")
     )
 
-    HeroFormScreenContent(
-        url = "https://example.com",
-        loading = false,
-        heroes = mockHeroes,
-        selectedHeroName = "Kunkka",
-        expanded = true,
-        onUrlChange = {},
-        onPullClick = {},
-        onSelectHero = {}
-    )
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        HeroFormScreenContent(
+            url = "https://example.com",
+            loading = false,
+            heroes = mockHeroes,
+            selectedHeroName = "Kunkka",
+            expanded = true,
+            onUrlChange = {},
+            onPullClick = {},
+            onSelectHero = {}
+        )
+    }
 }
 
 @Preview(name = "3_Initials Filter Dropdown", showBackground = true)
@@ -49,14 +55,16 @@ fun HeroFormInitialsFilterPreview() {
         Hero(id = "11", name = "Shadow Fiend")
     )
 
-    HeroFormScreenContent(
-        url = "https://example.com",
-        loading = false,
-        heroes = mockHeroes,
-        selectedHeroName = "am",
-        expanded = true,
-        onUrlChange = {},
-        onPullClick = {},
-        onSelectHero = {}
-    )
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        HeroFormScreenContent(
+            url = "https://example.com",
+            loading = false,
+            heroes = mockHeroes,
+            selectedHeroName = "am",
+            expanded = true,
+            onUrlChange = {},
+            onPullClick = {},
+            onSelectHero = {}
+        )
+    }
 }

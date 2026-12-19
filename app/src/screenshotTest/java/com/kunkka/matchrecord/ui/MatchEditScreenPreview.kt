@@ -1,6 +1,7 @@
 package com.kunkka.matchrecord.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.kunkka.matchrecord.data.Hero
@@ -24,7 +25,7 @@ private val previewHeroes = listOf(
 @Preview(name = "1_Default Draft State", showBackground = true, heightDp = 1360)
 @Composable
 fun MatchEditDefaultPreview() {
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchEditScreenContent(
             heroes = previewHeroes,
             radiantPicks = MatchEditViewModel.emptyTeamPicks(),
@@ -56,7 +57,7 @@ fun MatchEditPopulatedPreview() {
         HeroPick(hero = previewHeroes[9])
     )
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchEditScreenContent(
             heroes = previewHeroes,
             radiantPicks = radiant,
@@ -73,7 +74,7 @@ fun MatchEditPopulatedPreview() {
 @Preview(name = "3_Hero Picker Dialog", showBackground = true)
 @Composable
 fun MatchEditHeroPickerPreview() {
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         HeroPickerCard(
             side = TeamSide.RADIANT,
             slotIndex = 0,

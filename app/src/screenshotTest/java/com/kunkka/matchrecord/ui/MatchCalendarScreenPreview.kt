@@ -1,6 +1,7 @@
 package com.kunkka.matchrecord.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.kunkka.matchrecord.data.Hero
@@ -49,7 +50,7 @@ fun MatchCalendarThisMonthPreview() {
     )
     val summary = MatchCalendarViewModel.summarizeMonth(stats)
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchCalendarScreenContent(
             displayedMonth = calendarPreviewCurrentMonth,
             currentMonth = calendarPreviewCurrentMonth,
@@ -69,7 +70,7 @@ fun MatchCalendarLastMonthPreview() {
     )
     val summary = MatchCalendarViewModel.summarizeMonth(stats)
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchCalendarScreenContent(
             displayedMonth = calendarPreviewLastMonth,
             currentMonth = calendarPreviewCurrentMonth,

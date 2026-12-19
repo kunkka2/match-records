@@ -1,6 +1,7 @@
 package com.kunkka.matchrecord.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.kunkka.matchrecord.data.Hero
@@ -84,7 +85,7 @@ private val previewSampleMatches = listOf(
 @Preview(name = "1_Empty Day State", showBackground = true)
 @Composable
 fun MatchListEmptyDayPreview() {
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchListScreenContent(
             matches = emptyList(),
             selectedDate = previewToday,
@@ -101,7 +102,7 @@ fun MatchListDailyPreview() {
         selectedDate = previewToday
     )
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchListScreenContent(
             matches = dailyMatches,
             selectedDate = previewToday,
@@ -118,7 +119,7 @@ fun MatchListOtherDayPreview() {
         selectedDate = previewYesterday
     )
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = darkColorScheme()) {
         MatchListScreenContent(
             matches = otherDayMatches,
             selectedDate = previewYesterday,
