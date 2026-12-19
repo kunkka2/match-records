@@ -27,17 +27,15 @@
     <string name="continue_editing">Continue Editing</string>
     <string name="filter_prev_day">&lt;</string>
     <string name="filter_next_day">&gt;</string>
-    <string name="selected_date_match_count">%1$s [%2$d matches]</string>
+    <string name="selected_date_result_summary">%1$d M = %2$d W + %3$d L</string>
     <string name="match_status_ongoing">In Progress</string>
-    <string name="match_status_finished">Finished</string>
     <string name="player_hero_unmarked">Player hero not marked</string>
     <string name="match_time_range">%1$s – %2$s</string>
     <string name="match_time_started">Started %1$s</string>
     <string name="match_time_ended">Ended %1$s</string>
     <string name="match_time_unscheduled">Time not set</string>
     <string name="match_duration_minutes">%1$d min</string>
-    <string name="match_draft_summary">Radiant %1$d/5 · Dire %2$d/5</string>
-    <string name="match_result_pending">Result pending</string>
+    <string name="match_actions">Actions</string>
     <string name="edit_match">Edit</string>
     <string name="no_matches_for_day">No matches recorded for this day.</string>
     <string name="match_result_updated_status">Result updated</string>

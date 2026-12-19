@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -107,8 +108,13 @@ fun MatchListScreenContent(
     onBackClick: (() -> Unit)? = null
 ) {
     var pendingDelete by remember { mutableStateOf<MatchRecord?>(null) }
+    val listState = rememberLazyListState()
     val matchToContinue = matches.firstOrNull()?.takeIf {
         it.isOngoing && it.result == null
+    }
+
+    LaunchedEffect(Unit) {
+        if (matches.isNotEmpty()) listState.scrollToItem(0)
     }
 
     Scaffold(
@@ -154,6 +160,8 @@ fun MatchListScreenContent(
                 selectedDate = selectedDate,
                 availableDates = availableDates,
                 matchCount = matches.size,
+                winCount = matches.count { it.result == MatchResult.WIN },
+                lossCount = matches.count { it.result == MatchResult.LOSS },
                 onSelectDate = onSelectDate,
                 onPreviousDay = onPreviousDay,
                 onNextDay = onNextDay
@@ -181,6 +189,7 @@ fun MatchListScreenContent(
                 }
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -232,6 +241,8 @@ private fun DayFilterCard(
     selectedDate: LocalDate,
     availableDates: List<LocalDate>,
     matchCount: Int,
+    winCount: Int,
+    lossCount: Int,
     onSelectDate: (LocalDate) -> Unit,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
@@ -258,17 +269,28 @@ private fun DayFilterCard(
                     Text(stringResource(R.string.filter_prev_day))
                 }
 
-                Text(
-                    text = stringResource(
-                        R.string.selected_date_match_count,
-                        formattedSelectedDate,
-                        matchCount
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = formattedSelectedDate,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.selected_date_result_summary,
+                            matchCount,
+                            winCount,
+                            lossCount
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 OutlinedButton(
                     onClick = onNextDay,
@@ -310,8 +332,7 @@ private fun MatchHistoryCard(
     val playerHeroName = playerPick?.second?.displayName?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.player_hero_unmarked)
     val playerSide = playerPick?.first
-    val radiantCount = record.radiantPicks.count { it.isSelected }
-    val direCount = record.direPicks.count { it.isSelected }
+    var actionsExpanded by remember(record.id) { mutableStateOf(false) }
 
     val startTime = record.startTime.toDisplayTime()
     val endTime = record.endTime.toDisplayTime()
@@ -381,30 +402,24 @@ private fun MatchHistoryCard(
 
                 StatusBadge(
                     text = stringResource(
-                        if (record.isOngoing) {
-                            R.string.match_status_ongoing
-                        } else {
-                            R.string.match_status_finished
+                        when (record.result) {
+                            MatchResult.WIN -> R.string.result_win
+                            MatchResult.LOSS -> R.string.result_loss
+                            null -> R.string.match_status_ongoing
                         }
                     ),
-                    containerColor = if (record.isOngoing) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = when (record.result) {
+                        MatchResult.WIN -> MaterialTheme.colorScheme.primaryContainer
+                        MatchResult.LOSS -> MaterialTheme.colorScheme.errorContainer
+                        null -> MaterialTheme.colorScheme.secondaryContainer
                     },
-                    contentColor = if (record.isOngoing) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    contentColor = when (record.result) {
+                        MatchResult.WIN -> MaterialTheme.colorScheme.onPrimaryContainer
+                        MatchResult.LOSS -> MaterialTheme.colorScheme.onErrorContainer
+                        null -> MaterialTheme.colorScheme.onSecondaryContainer
                     }
                 )
             }
-
-            Text(
-                text = timeSummary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -412,67 +427,60 @@ private fun MatchHistoryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.match_draft_summary, radiantCount, direCount),
+                    text = timeSummary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
-                        onClick = onEditClick,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                    ) {
-                        Text(stringResource(R.string.edit_match))
-                    }
-                    TextButton(
-                        onClick = onDeleteClick,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_delete),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            }
-
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = when (record.result) {
-                        MatchResult.WIN -> stringResource(R.string.result_win)
-                        MatchResult.LOSS -> stringResource(R.string.result_loss)
-                        null -> stringResource(R.string.match_result_pending)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = when (record.result) {
-                        MatchResult.WIN -> MaterialTheme.colorScheme.primary
-                        MatchResult.LOSS -> MaterialTheme.colorScheme.error
-                        null -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
 
-                CompactResultToggle(
-                    label = stringResource(R.string.result_win),
-                    selected = record.result == MatchResult.WIN,
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = { onResultClick(MatchResult.WIN) }
-                )
-
-                CompactResultToggle(
-                    label = stringResource(R.string.result_loss),
-                    selected = record.result == MatchResult.LOSS,
-                    selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    onClick = { onResultClick(MatchResult.LOSS) }
-                )
+                Box {
+                    TextButton(
+                        onClick = { actionsExpanded = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text(stringResource(R.string.match_actions))
+                    }
+                    DropdownMenu(
+                        expanded = actionsExpanded,
+                        onDismissRequest = { actionsExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit_match)) },
+                            onClick = {
+                                actionsExpanded = false
+                                onEditClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(R.string.action_delete),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            onClick = {
+                                actionsExpanded = false
+                                onDeleteClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.result_win)) },
+                            onClick = {
+                                actionsExpanded = false
+                                onResultClick(MatchResult.WIN)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.result_loss)) },
+                            onClick = {
+                                actionsExpanded = false
+                                onResultClick(MatchResult.LOSS)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -502,46 +510,5 @@ private fun StatusBadge(
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
-    }
-}
-
-@Composable
-private fun CompactResultToggle(
-    label: String,
-    selected: Boolean,
-    selectedContainerColor: Color,
-    selectedContentColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    if (selected) {
-        Button(
-            onClick = onClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = selectedContainerColor,
-                contentColor = selectedContentColor
-            ),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            shape = MaterialTheme.shapes.small,
-            modifier = modifier
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            shape = MaterialTheme.shapes.small,
-            modifier = modifier
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
     }
 }
