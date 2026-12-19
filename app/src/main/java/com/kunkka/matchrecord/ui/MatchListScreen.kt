@@ -385,28 +385,6 @@ private fun MatchHistoryCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
-                    if (playerSide != null) {
-                        StatusBadge(
-                            text = stringResource(
-                                if (playerSide == TeamSide.RADIANT) {
-                                    R.string.team_radiant
-                                } else {
-                                    R.string.team_dire
-                                }
-                            ),
-                            containerColor = if (playerSide == TeamSide.RADIANT) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.tertiaryContainer
-                            },
-                            contentColor = if (playerSide == TeamSide.RADIANT) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onTertiaryContainer
-                            }
-                        )
-                    }
                 }
 
                 StatusBadge(
@@ -432,9 +410,23 @@ private fun MatchHistoryCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (playerSide != null) {
+                    Text(
+                        text = stringResource(
+                            if (playerSide == TeamSide.RADIANT) {
+                                R.string.team_radiant
+                            } else {
+                                R.string.team_dire
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Text(
                     text = timeSummary,
                     style = MaterialTheme.typography.bodySmall,
