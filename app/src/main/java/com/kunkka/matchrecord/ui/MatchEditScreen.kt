@@ -87,6 +87,7 @@ fun MatchEditScreen(
         onClearHeroPick = vm::clearHeroPick,
         playerSide = vm.playerSide,
         onSelectPlayerHero = vm::selectPlayerHero,
+        onClearPlayerHero = vm::clearPlayerHero,
         onSelectPlayerSide = vm::selectPlayerSide,
         onStartTimeChange = vm::onStartTimeChange,
         onEndTimeChange = vm::onEndTimeChange,
@@ -125,6 +126,7 @@ fun MatchEditScreenContent(
     onConfirmHeroPick: (TeamSide, Int, Hero?, String, Boolean) -> Unit = { _, _, _, _, _ -> },
     onClearHeroPick: (TeamSide, Int) -> Unit = { _, _ -> },
     onSelectPlayerHero: (Hero?, String) -> Unit = { _, _ -> },
+    onClearPlayerHero: () -> Unit = {},
     onSelectPlayerSide: (TeamSide) -> Unit = {},
     onStartTimeChange: (String) -> Unit = {},
     onEndTimeChange: (String) -> Unit = {},
@@ -147,7 +149,15 @@ fun MatchEditScreenContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.match_record_editor_title)) },
+                title = {
+                    Text(
+                        if (matchOrdinal != null) {
+                            stringResource(R.string.match_game_title, matchOrdinal)
+                        } else {
+                            stringResource(R.string.match_record_editor_title)
+                        }
+                    )
+                },
                 navigationIcon = {
                     if (onBackClick != null) {
                         TopBarBackButton(onClick = onBackClick)
@@ -165,11 +175,7 @@ fun MatchEditScreenContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SectionHeader(
-                title = if (matchOrdinal != null) {
-                    stringResource(R.string.section_hero_draft_with_ordinal, matchOrdinal)
-                } else {
-                    stringResource(R.string.section_hero_draft)
-                },
+                title = stringResource(R.string.section_hero_draft),
                 subtitle = stringResource(R.string.section_hero_draft_hint)
             )
 
@@ -207,7 +213,8 @@ fun MatchEditScreenContent(
                 selectedHeroName = currentPlayerPick?.displayName.orEmpty(),
                 side = playerSide,
                 onSelectHero = onSelectPlayerHero,
-                onSelectSide = onSelectPlayerSide
+                onSelectSide = onSelectPlayerSide,
+                onClear = onClearPlayerHero
             )
 
             val pickedHeroIds = (radiantPicks + direPicks).mapNotNull { it.hero?.id }.toSet()
@@ -317,6 +324,7 @@ private fun PlayerHeroSelector(
     side: TeamSide,
     onSelectHero: (Hero?, String) -> Unit,
     onSelectSide: (TeamSide) -> Unit,
+    onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var query by remember(selectedHeroName) { mutableStateOf(selectedHeroName) }
@@ -368,24 +376,46 @@ private fun PlayerHeroSelector(
                                 onClick = {
                                     query = hero.name
                                     expanded = false
-                                    onSelectHero(hero, hero.name)
                                 }
                             )
                         }
                     }
                 }
             }
-            if (
-                query.isNotBlank() &&
-                heroes.none { it.name.equals(query.trimEnd(), ignoreCase = true) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = { onSelectHero(null, query) }) {
-                        Text(stringResource(R.string.use_custom_player_hero))
+                TextButton(
+                    onClick = {
+                        onClear()
+                        query = ""
+                        expanded = false
                     }
+                ) {
+                    Text(stringResource(R.string.action_clear))
+                }
+                TextButton(
+                    onClick = {
+                        query = selectedHeroName
+                        expanded = false
+                    }
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                TextButton(
+                    onClick = {
+                        if (query.isNotBlank()) {
+                            val hero = heroes.firstOrNull {
+                                it.name.equals(query.trimEnd(), ignoreCase = true)
+                            }
+                            onSelectHero(hero, query)
+                        }
+                        expanded = false
+                    },
+                    enabled = query.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.action_confirm))
                 }
             }
 

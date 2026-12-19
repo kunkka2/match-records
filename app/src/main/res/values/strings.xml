@@ -49,8 +49,8 @@
 
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>
+    <string name="match_game_title">Game %1$02d</string>
     <string name="section_hero_draft">Hero Draft</string>
-    <string name="section_hero_draft_with_ordinal">Hero Draft · Game %1$02d</string>
     <string name="section_hero_draft_hint">Choose your hero and side, then pick the heroes for each team.</string>
     <string name="team_radiant">Radiant</string>
     <string name="team_dire">Dire</string>
@@ -59,7 +59,6 @@
     <string name="player_hero_label">Your Hero</string>
     <string name="player_side_label">Your Side</string>
     <string name="player_hero_no_open_slot">No empty slot is available on %1$s.</string>
-    <string name="use_custom_player_hero">Use this hero name</string>
     <string name="expand_team">Expand</string>
     <string name="collapse_team">Collapse</string>
     <string name="no_cached_heroes_hint">No cached heroes loaded. Fetch heroes in Hero Data or enter a hero name manually.</string>

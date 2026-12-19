@@ -263,6 +263,12 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         scheduleAutoSave()
     }
 
+    fun clearPlayerHero() {
+        findCurrentPlayerLocation()?.let { (side, index) ->
+            clearHeroPick(side, index)
+        }
+    }
+
     fun toggleCurrentPlayer(side: TeamSide, index: Int, checked: Boolean) {
         val existing = picksFor(side).getOrNull(index) ?: return
         applySlotUpdate(
