@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,7 +28,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +49,8 @@ import com.kunkka.matchrecord.data.MatchRecord
 import com.kunkka.matchrecord.data.MatchResult
 import com.kunkka.matchrecord.data.TeamSide
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // Stateful screen used by MainActivity.
 @Composable
@@ -73,17 +74,13 @@ fun MatchListScreen(
     MatchListScreenContent(
         matches = vm.visibleMatches,
         selectedDate = vm.selectedDate,
-        todayDate = LocalDate.now(),
-        filterByDay = vm.filterByDay,
         availableDates = vm.availableDates,
         loading = vm.loading,
         onNewMatch = onNewMatch,
         onEditMatch = onEditMatch,
-        onFilterByDayChange = vm::setDayFilterEnabled,
         onSelectDate = vm::selectDate,
         onPreviousDay = vm::previousDay,
         onNextDay = vm::nextDay,
-        onSelectToday = vm::selectToday,
         onResultClick = vm::updateMatchResult,
         onDeleteMatch = vm::deleteMatch,
         onBackClick = onBackClick,
@@ -97,18 +94,14 @@ fun MatchListScreen(
 fun MatchListScreenContent(
     matches: List<MatchRecord>,
     selectedDate: LocalDate,
-    todayDate: LocalDate,
-    filterByDay: Boolean,
     availableDates: List<LocalDate>,
     modifier: Modifier = Modifier,
     loading: Boolean = false,
     onNewMatch: () -> Unit = {},
     onEditMatch: (MatchRecord) -> Unit = {},
-    onFilterByDayChange: (Boolean) -> Unit = {},
     onSelectDate: (LocalDate) -> Unit = {},
     onPreviousDay: () -> Unit = {},
     onNextDay: () -> Unit = {},
-    onSelectToday: () -> Unit = {},
     onResultClick: (String, MatchResult) -> Unit = { _, _ -> },
     onDeleteMatch: (String) -> Unit = {},
     onBackClick: (() -> Unit)? = null
@@ -117,25 +110,22 @@ fun MatchListScreenContent(
 
     Scaffold(
         modifier = modifier,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.match_list_title)) },
-                navigationIcon = {
-                    if (onBackClick != null) {
-                        TopBarBackButton(onClick = onBackClick)
-                    }
-                }
-            )
-        }
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (onBackClick != null) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    TopBarBackButton(onClick = onBackClick)
+                }
+            }
+
             Button(
                 onClick = onNewMatch,
                 modifier = Modifier.fillMaxWidth()
@@ -149,15 +139,11 @@ fun MatchListScreenContent(
 
             DayFilterCard(
                 selectedDate = selectedDate,
-                todayDate = todayDate,
-                filterByDay = filterByDay,
                 availableDates = availableDates,
                 matchCount = matches.size,
-                onFilterByDayChange = onFilterByDayChange,
                 onSelectDate = onSelectDate,
                 onPreviousDay = onPreviousDay,
-                onNextDay = onNextDay,
-                onSelectToday = onSelectToday
+                onNextDay = onNextDay
             )
 
             if (matches.isEmpty()) {
@@ -173,13 +159,7 @@ fun MatchListScreenContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = stringResource(
-                                if (filterByDay) {
-                                    R.string.no_matches_for_day
-                                } else {
-                                    R.string.no_matches_at_all
-                                }
-                            ),
+                            text = stringResource(R.string.no_matches_for_day),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -237,23 +217,14 @@ fun MatchListScreenContent(
 @Composable
 private fun DayFilterCard(
     selectedDate: LocalDate,
-    todayDate: LocalDate,
-    filterByDay: Boolean,
     availableDates: List<LocalDate>,
     matchCount: Int,
-    onFilterByDayChange: (Boolean) -> Unit,
     onSelectDate: (LocalDate) -> Unit,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
-    onSelectToday: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formattedSelectedDate = selectedDate.format(MatchListViewModel.DATE_FORMATTER)
-    val dateLabel = if (selectedDate == todayDate) {
-        stringResource(R.string.filter_today_suffix, formattedSelectedDate)
-    } else {
-        formattedSelectedDate
-    }
 
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -264,76 +235,49 @@ private fun DayFilterCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilterChip(
-                    selected = filterByDay,
-                    onClick = { onFilterByDayChange(true) },
-                    label = { Text(stringResource(R.string.filter_by_day)) }
-                )
-                FilterChip(
-                    selected = !filterByDay,
-                    onClick = { onFilterByDayChange(false) },
-                    label = { Text(stringResource(R.string.filter_all_days)) }
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.matches_count, matchCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (filterByDay) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                OutlinedButton(
+                    onClick = onPreviousDay,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onPreviousDay,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        Text(stringResource(R.string.filter_prev_day))
-                    }
-
-                    Text(
-                        text = dateLabel,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    if (selectedDate != todayDate) {
-                        TextButton(onClick = onSelectToday) {
-                            Text(stringResource(R.string.filter_today))
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = onNextDay,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        Text(stringResource(R.string.filter_next_day))
-                    }
+                    Text(stringResource(R.string.filter_prev_day))
                 }
 
-                if (availableDates.size > 1) {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(availableDates, key = { it.toString() }) { date ->
-                            FilterChip(
-                                selected = date == selectedDate,
-                                onClick = { onSelectDate(date) },
-                                label = {
-                                    Text(date.format(MatchListViewModel.DATE_FORMATTER))
-                                }
-                            )
-                        }
+                Text(
+                    text = stringResource(
+                        R.string.selected_date_match_count,
+                        formattedSelectedDate,
+                        matchCount
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                )
+
+                OutlinedButton(
+                    onClick = onNextDay,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Text(stringResource(R.string.filter_next_day))
+                }
+            }
+
+            if (availableDates.size > 1) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(availableDates, key = { it.toString() }) { date ->
+                        FilterChip(
+                            selected = date == selectedDate,
+                            onClick = { onSelectDate(date) },
+                            label = {
+                                Text(date.format(MatchListViewModel.DATE_FORMATTER))
+                            }
+                        )
                     }
                 }
             }
@@ -356,13 +300,15 @@ private fun MatchHistoryCard(
     val radiantCount = record.radiantPicks.count { it.isSelected }
     val direCount = record.direPicks.count { it.isSelected }
 
+    val startTime = record.startTime.toDisplayTime()
+    val endTime = record.endTime.toDisplayTime()
     val baseTimeText = when {
         record.startTime.isNotBlank() && record.endTime.isNotBlank() ->
-            stringResource(R.string.match_time_range, record.startTime, record.endTime)
+            stringResource(R.string.match_time_range, startTime, endTime)
         record.startTime.isNotBlank() ->
-            stringResource(R.string.match_time_started, record.startTime)
+            stringResource(R.string.match_time_started, startTime)
         record.endTime.isNotBlank() ->
-            stringResource(R.string.match_time_ended, record.endTime)
+            stringResource(R.string.match_time_ended, endTime)
         else ->
             stringResource(R.string.match_time_unscheduled)
     }
@@ -518,6 +464,11 @@ private fun MatchHistoryCard(
         }
     }
 }
+
+private fun String.toDisplayTime(): String =
+    MatchRecord.parseDateTime(this)?.format(MATCH_TIME_DISPLAY_FORMATTER) ?: this
+
+private val MATCH_TIME_DISPLAY_FORMATTER = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
 @Composable
 private fun StatusBadge(

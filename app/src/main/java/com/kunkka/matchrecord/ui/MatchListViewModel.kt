@@ -27,9 +27,6 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
     var selectedDate by mutableStateOf(LocalDate.now())
         private set
 
-    var filterByDay by mutableStateOf(true)
-        private set
-
     var loading by mutableStateOf(false)
         private set
 
@@ -43,8 +40,7 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
     val visibleMatches: List<MatchRecord>
         get() = filterAndSortMatches(
             matches = allMatches,
-            selectedDate = selectedDate,
-            filterByDay = filterByDay
+            selectedDate = selectedDate
         )
 
     val availableDates: List<LocalDate>
@@ -75,28 +71,16 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun setDayFilterEnabled(enabled: Boolean) {
-        filterByDay = enabled
-    }
-
     fun selectDate(date: LocalDate) {
         selectedDate = date
-        filterByDay = true
     }
 
     fun previousDay() {
         selectedDate = selectedDate.minusDays(1)
-        filterByDay = true
     }
 
     fun nextDay() {
         selectedDate = selectedDate.plusDays(1)
-        filterByDay = true
-    }
-
-    fun selectToday() {
-        selectedDate = LocalDate.now()
-        filterByDay = true
     }
 
     /** Updates Win/Loss for either an ongoing or finished match directly from the list page. */
@@ -156,15 +140,8 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
 
         fun filterAndSortMatches(
             matches: List<MatchRecord>,
-            selectedDate: LocalDate,
-            filterByDay: Boolean
-        ): List<MatchRecord> {
-            val sorted = sortMatchesNewestFirst(matches)
-            return if (filterByDay) {
-                sorted.filter { it.resolveDate() == selectedDate }
-            } else {
-                sorted
-            }
-        }
+            selectedDate: LocalDate
+        ): List<MatchRecord> =
+            sortMatchesNewestFirst(matches).filter { it.resolveDate() == selectedDate }
     }
 }

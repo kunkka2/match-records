@@ -23,15 +23,10 @@
     <string name="open_hero_data">Fetch Heroes</string>
 
     <!-- Match List -->
-    <string name="match_list_title">Match History</string>
     <string name="new_match">New Match</string>
-    <string name="filter_by_day">By Day</string>
-    <string name="filter_all_days">All Days</string>
-    <string name="filter_today">Today</string>
     <string name="filter_prev_day">&lt;</string>
     <string name="filter_next_day">&gt;</string>
-    <string name="filter_today_suffix">%1$s (Today)</string>
-    <string name="matches_count">%1$d matches</string>
+    <string name="selected_date_match_count">%1$s [%2$d matches]</string>
     <string name="match_status_ongoing">In Progress</string>
     <string name="match_status_finished">Finished</string>
     <string name="player_hero_unmarked">Player hero not marked</string>
@@ -44,7 +39,6 @@
     <string name="match_result_pending">Result pending</string>
     <string name="edit_match">Edit</string>
     <string name="no_matches_for_day">No matches recorded for this day.</string>
-    <string name="no_matches_at_all">No matches recorded yet. Tap New Match to begin.</string>
     <string name="match_result_updated_status">Result updated</string>
     <string name="match_result_update_failed_status">Failed to update result: %1$s</string>
     <string name="match_deleted_status">Match deleted</string>
@@ -106,7 +100,6 @@
     <!-- Match Editor Previews -->
 
     <!-- Match Calendar -->
-    <string name="match_calendar_title">Match Calendar</string>
     <string name="calendar_this_month">This Month</string>
     <string name="calendar_last_month">Last Month</string>
     <string name="calendar_prev_month">&lt;</string>

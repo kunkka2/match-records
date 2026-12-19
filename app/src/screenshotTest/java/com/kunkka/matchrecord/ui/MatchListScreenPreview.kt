@@ -88,8 +88,6 @@ fun MatchListEmptyDayPreview() {
         MatchListScreenContent(
             matches = emptyList(),
             selectedDate = previewToday,
-            todayDate = previewToday,
-            filterByDay = true,
             availableDates = listOf(previewToday)
         )
     }
@@ -100,36 +98,30 @@ fun MatchListEmptyDayPreview() {
 fun MatchListDailyPreview() {
     val dailyMatches = MatchListViewModel.filterAndSortMatches(
         matches = previewSampleMatches,
-        selectedDate = previewToday,
-        filterByDay = true
+        selectedDate = previewToday
     )
 
     MaterialTheme {
         MatchListScreenContent(
             matches = dailyMatches,
             selectedDate = previewToday,
-            todayDate = previewToday,
-            filterByDay = true,
             availableDates = listOf(previewToday, previewYesterday)
         )
     }
 }
 
-@Preview(name = "3_All Days Sorted Matches", showBackground = true, heightDp = 1040)
+@Preview(name = "3_Other Day Matches", showBackground = true, heightDp = 920)
 @Composable
-fun MatchListAllDaysPreview() {
-    val allMatches = MatchListViewModel.filterAndSortMatches(
+fun MatchListOtherDayPreview() {
+    val otherDayMatches = MatchListViewModel.filterAndSortMatches(
         matches = previewSampleMatches,
-        selectedDate = previewToday,
-        filterByDay = false
+        selectedDate = previewYesterday
     )
 
     MaterialTheme {
         MatchListScreenContent(
-            matches = allMatches,
-            selectedDate = previewToday,
-            todayDate = previewToday,
-            filterByDay = false,
+            matches = otherDayMatches,
+            selectedDate = previewYesterday,
             availableDates = listOf(previewToday, previewYesterday)
         )
     }

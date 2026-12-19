@@ -34,8 +34,6 @@ fun AppNavigationMatchesPreview() {
                 MatchListScreenContent(
                     matches = emptyList(),
                     selectedDate = today,
-                    todayDate = today,
-                    filterByDay = true,
                     availableDates = listOf(today),
                     onBackClick = {}
                 )
