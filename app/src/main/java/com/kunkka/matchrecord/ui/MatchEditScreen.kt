@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -328,6 +329,7 @@ private fun PlayerHeroSelector(
     modifier: Modifier = Modifier
 ) {
     var query by remember(selectedHeroName) { mutableStateOf(selectedHeroName) }
+    var isSelecting by remember(selectedHeroName) { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     val filteredHeroes = remember(heroes, query) {
         HeroSearchMatcher.filter(heroes, query)
@@ -364,6 +366,9 @@ private fun PlayerHeroSelector(
                         },
                         modifier = Modifier
                             .menuAnchor()
+                            .onFocusChanged { focusState ->
+                                if (focusState.isFocused) isSelecting = true
+                            }
                             .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
@@ -382,40 +387,45 @@ private fun PlayerHeroSelector(
                     }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(
-                    onClick = {
-                        onClear()
-                        query = ""
-                        expanded = false
-                    }
+            if (isSelecting) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text(stringResource(R.string.action_clear))
-                }
-                TextButton(
-                    onClick = {
-                        query = selectedHeroName
-                        expanded = false
-                    }
-                ) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-                TextButton(
-                    onClick = {
-                        if (query.isNotBlank()) {
-                            val hero = heroes.firstOrNull {
-                                it.name.equals(query.trimEnd(), ignoreCase = true)
-                            }
-                            onSelectHero(hero, query)
+                    TextButton(
+                        onClick = {
+                            onClear()
+                            query = ""
+                            expanded = false
+                            isSelecting = false
                         }
-                        expanded = false
-                    },
-                    enabled = query.isNotBlank()
-                ) {
-                    Text(stringResource(R.string.action_confirm))
+                    ) {
+                        Text(stringResource(R.string.action_clear))
+                    }
+                    TextButton(
+                        onClick = {
+                            query = selectedHeroName
+                            expanded = false
+                            isSelecting = false
+                        }
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    TextButton(
+                        onClick = {
+                            if (query.isNotBlank()) {
+                                val hero = heroes.firstOrNull {
+                                    it.name.equals(query.trimEnd(), ignoreCase = true)
+                                }
+                                onSelectHero(hero, query)
+                            }
+                            expanded = false
+                            isSelecting = false
+                        },
+                        enabled = query.isNotBlank()
+                    ) {
+                        Text(stringResource(R.string.action_confirm))
+                    }
                 }
             }
 
