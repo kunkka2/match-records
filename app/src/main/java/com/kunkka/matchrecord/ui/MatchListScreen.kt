@@ -396,12 +396,12 @@ private fun MatchHistoryCard(
                                 }
                             ),
                             containerColor = if (playerSide == TeamSide.RADIANT) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                MaterialTheme.colorScheme.secondaryContainer
                             } else {
                                 MaterialTheme.colorScheme.tertiaryContainer
                             },
                             contentColor = if (playerSide == TeamSide.RADIANT) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
+                                MaterialTheme.colorScheme.onSecondaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onTertiaryContainer
                             }
