@@ -56,6 +56,9 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     var direPicks by mutableStateOf(emptyTeamPicks())
         private set
 
+    var playerSide by mutableStateOf(TeamSide.RADIANT)
+        private set
+
     var startTime by mutableStateOf("")
         private set
 
@@ -127,11 +130,115 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
             isCurrentPlayer = isCurrentPlayer
         )
         applySlotUpdate(side, index, newPick, clearOtherPlayers = isCurrentPlayer)
+        if (isCurrentPlayer) playerSide = side
         activePicker = null
+    }
+
+    fun selectPlayerHero(hero: Hero?, customName: String) {
+        val cleanName = customName.trim()
+        val selectedHero = hero ?: heroes.firstOrNull {
+            it.name.equals(cleanName, ignoreCase = true)
+        }
+        val selectedName = selectedHero?.name ?: cleanName
+        if (selectedName.isBlank()) return
+
+        val targetPicks = picksFor(playerSide)
+        val matchingTargetIndex = targetPicks.indexOfFirst {
+            it.matchesPlayerHero(selectedHero, selectedName)
+        }
+        val targetIndex = matchingTargetIndex.takeIf { it >= 0 }
+            ?: targetPicks.indexOfFirst { !it.isSelected }
+        if (targetIndex < 0) {
+            val sideName = app.getString(
+                if (playerSide == TeamSide.RADIANT) R.string.team_radiant else R.string.team_dire
+            )
+            status = app.getString(
+                R.string.player_hero_no_open_slot,
+                sideName
+            )
+            return
+        }
+
+        val existingLocation = findPlayerHeroLocation(selectedHero, selectedName)
+        val existingPick = existingLocation?.let { (side, index) -> picksFor(side)[index] }
+        if (existingLocation != null && existingLocation.first != playerSide) {
+            val sourcePicks = picksFor(existingLocation.first).toMutableList()
+            sourcePicks[existingLocation.second] = HeroPick()
+            setPicks(existingLocation.first, sourcePicks)
+        }
+
+        val currentTargetPicks = picksFor(playerSide)
+        val selectedPick = currentTargetPicks[targetIndex]
+            .takeIf { it.matchesPlayerHero(selectedHero, selectedName) }
+            ?: existingPick
+            ?: HeroPick()
+        val updatedTargetPicks = currentTargetPicks.mapIndexed { index, pick ->
+            when {
+                index == targetIndex -> selectedPick.copy(
+                    hero = selectedHero,
+                    customName = if (selectedHero == null) selectedName else "",
+                    isCurrentPlayer = true
+                )
+                pick.isCurrentPlayer -> pick.copy(isCurrentPlayer = false)
+                else -> pick
+            }
+        }
+        setPicks(playerSide, updatedTargetPicks)
+        clearPlayerMark(playerSide)
+        status = ""
+    }
+
+    fun selectPlayerSide(side: TeamSide) {
+        val currentLocation = findCurrentPlayerLocation()
+        if (currentLocation == null) {
+            playerSide = side
+            return
+        }
+        if (currentLocation.first == side) {
+            playerSide = side
+            return
+        }
+
+        val currentPick = picksFor(currentLocation.first)[currentLocation.second]
+        val destinationPicks = picksFor(side)
+        val matchingDestinationIndex = destinationPicks.indexOfFirst { it.matches(currentPick) }
+        val destinationIndex = matchingDestinationIndex.takeIf { it >= 0 }
+            ?: destinationPicks.indexOfFirst { !it.isSelected }
+        if (destinationIndex < 0) {
+            val sideName = app.getString(
+                if (side == TeamSide.RADIANT) R.string.team_radiant else R.string.team_dire
+            )
+            status = app.getString(
+                R.string.player_hero_no_open_slot,
+                sideName
+            )
+            return
+        }
+
+        val sourcePicks = picksFor(currentLocation.first).toMutableList()
+        sourcePicks[currentLocation.second] = HeroPick()
+        setPicks(currentLocation.first, sourcePicks)
+
+        val destinationPick = destinationPicks[destinationIndex]
+            .takeIf { it.matches(currentPick) }
+            ?: currentPick
+        setPicks(
+            side,
+            destinationPicks.mapIndexed { index, pick ->
+                when {
+                    index == destinationIndex -> destinationPick.copy(isCurrentPlayer = true)
+                    pick.isCurrentPlayer -> pick.copy(isCurrentPlayer = false)
+                    else -> pick
+                }
+            }
+        )
+        playerSide = side
+        status = ""
     }
 
     fun clearHeroPick(side: TeamSide, index: Int) {
         applySlotUpdate(side, index, HeroPick(), clearOtherPlayers = false)
+        activePicker = null
     }
 
     fun toggleCurrentPlayer(side: TeamSide, index: Int, checked: Boolean) {
@@ -142,6 +249,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
             newPick = existing.copy(isCurrentPlayer = checked),
             clearOtherPlayers = checked
         )
+        if (checked) playerSide = side
     }
 
     fun onStartTimeChange(value: String) {
@@ -182,6 +290,11 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     fun loadMatch(record: MatchRecord) {
         radiantPicks = normalizeTeamPicks(record.radiantPicks)
         direPicks = normalizeTeamPicks(record.direPicks)
+        playerSide = when {
+            radiantPicks.any { it.isCurrentPlayer } -> TeamSide.RADIANT
+            direPicks.any { it.isCurrentPlayer } -> TeamSide.DIRE
+            else -> TeamSide.RADIANT
+        }
         startTime = record.startTime
         endTime = record.endTime
         val autoDiff = computeDurationMinutes(record.startTime, record.endTime)?.takeIf { it >= 0L }
@@ -206,6 +319,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     fun resetForm() {
         radiantPicks = emptyTeamPicks()
         direPicks = emptyTeamPicks()
+        playerSide = TeamSide.RADIANT
         startTime = ""
         endTime = ""
         durationInput = ""
@@ -260,6 +374,38 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun picksFor(side: TeamSide): List<HeroPick> =
         if (side == TeamSide.RADIANT) radiantPicks else direPicks
+
+    private fun setPicks(side: TeamSide, picks: List<HeroPick>) {
+        if (side == TeamSide.RADIANT) radiantPicks = picks else direPicks = picks
+    }
+
+    private fun findCurrentPlayerLocation(): Pair<TeamSide, Int>? =
+        listOf(TeamSide.RADIANT, TeamSide.DIRE).firstNotNullOfOrNull { side ->
+            picksFor(side).indexOfFirst { it.isCurrentPlayer }
+                .takeIf { it >= 0 }
+                ?.let { side to it }
+        }
+
+    private fun findPlayerHeroLocation(hero: Hero?, name: String): Pair<TeamSide, Int>? =
+        listOf(TeamSide.RADIANT, TeamSide.DIRE).firstNotNullOfOrNull { side ->
+            picksFor(side).indexOfFirst { it.matchesPlayerHero(hero, name) }
+                .takeIf { it >= 0 }
+                ?.let { side to it }
+        }
+
+    private fun clearPlayerMark(exceptSide: TeamSide) {
+        val otherSide = if (exceptSide == TeamSide.RADIANT) TeamSide.DIRE else TeamSide.RADIANT
+        setPicks(otherSide, picksFor(otherSide).map { pick ->
+            if (pick.isCurrentPlayer) pick.copy(isCurrentPlayer = false) else pick
+        })
+    }
+
+    private fun HeroPick.matchesPlayerHero(hero: Hero?, name: String): Boolean =
+        (hero != null && this.hero?.id == hero.id) || displayName.equals(name, ignoreCase = true)
+
+    private fun HeroPick.matches(other: HeroPick): Boolean =
+        (hero != null && hero.id == other.hero?.id) ||
+            displayName.equals(other.displayName, ignoreCase = true)
 
     private fun applySlotUpdate(
         side: TeamSide,

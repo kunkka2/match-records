@@ -50,20 +50,23 @@
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>
     <string name="section_hero_draft">Hero Draft</string>
-    <string name="section_hero_draft_hint">Pick 5 heroes for each side and mark your hero.</string>
+    <string name="section_hero_draft_hint">Choose your hero and side, then pick the heroes for each team.</string>
     <string name="team_radiant">Radiant</string>
     <string name="team_dire">Dire</string>
     <string name="team_picks_count">%1$d / 5</string>
     <string name="hero_slot_label">Hero %1$d</string>
+    <string name="player_hero_label">Your Hero</string>
+    <string name="player_side_label">Your Side</string>
+    <string name="player_hero_no_open_slot">No empty slot is available on %1$s.</string>
+    <string name="use_custom_player_hero">Use this hero name</string>
     <string name="expand_team">Expand</string>
     <string name="collapse_team">Collapse</string>
-    <string name="confirm_current_player">This is my hero (Current Player)</string>
     <string name="no_cached_heroes_hint">No cached heroes loaded. Fetch heroes in Hero Data or enter a hero name manually.</string>
 
-    <!-- Hero Picker Dialog -->
+    <!-- Hero Picker -->
     <string name="search_or_enter_hero">Search or enter hero name</string>
     <string name="already_picked_tag">Picked</string>
-    <string name="no_matching_heroes">No matching heroes found. Tap Confirm to use entered name.</string>
+    <string name="no_matching_heroes">No matching heroes found. Confirm to use entered name.</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_clear">Clear</string>
     <string name="action_cancel">Cancel</string>
