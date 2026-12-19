@@ -67,8 +67,10 @@ fun MatchEditScreen(
 ) {
     val context = LocalContext.current
     LaunchedEffect(vm.status) {
-        if (vm.status.isNotBlank()) {
-            Toast.makeText(context, vm.status, Toast.LENGTH_SHORT).show()
+        val message = vm.status
+        if (message.isNotBlank()) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            vm.clearStatus()
         }
     }
 
@@ -610,7 +612,14 @@ fun HeroPickerCard(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onClear) {
+                TextButton(
+                    onClick = {
+                        query = ""
+                        selectedHero = null
+                        isCurrentPlayer = false
+                        onClear()
+                    }
+                ) {
                     Text(stringResource(R.string.action_clear))
                 }
                 TextButton(onClick = onDismiss) {

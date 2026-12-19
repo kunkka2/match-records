@@ -63,8 +63,10 @@ fun MatchListScreen(
     val context = LocalContext.current
 
     LaunchedEffect(vm.status) {
-        if (vm.status.isNotBlank()) {
-            Toast.makeText(context, vm.status, Toast.LENGTH_SHORT).show()
+        val message = vm.status
+        if (message.isNotBlank()) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            vm.clearStatus()
         }
     }
 

@@ -51,8 +51,10 @@ fun HeroFormScreen(
     val context = LocalContext.current
 
     LaunchedEffect(vm.status, vm.loading) {
-        if (!vm.loading && vm.status.isNotBlank()) {
-            Toast.makeText(context, vm.status, Toast.LENGTH_SHORT).show()
+        val message = vm.status
+        if (!vm.loading && message.isNotBlank()) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            vm.clearStatus()
         }
     }
 

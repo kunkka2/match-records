@@ -36,6 +36,10 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
     var status by mutableStateOf("")
         private set
 
+    fun clearStatus() {
+        status = ""
+    }
+
     val visibleMatches: List<MatchRecord>
         get() = filterAndSortMatches(
             matches = allMatches,

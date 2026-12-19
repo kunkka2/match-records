@@ -80,6 +80,10 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     var status by mutableStateOf("")
         private set
 
+    fun clearStatus() {
+        status = ""
+    }
+
     var currentRecordId by mutableStateOf(UUID.randomUUID().toString())
         private set
 
@@ -128,7 +132,6 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun clearHeroPick(side: TeamSide, index: Int) {
         applySlotUpdate(side, index, HeroPick(), clearOtherPlayers = false)
-        activePicker = null
     }
 
     fun toggleCurrentPlayer(side: TeamSide, index: Int, checked: Boolean) {

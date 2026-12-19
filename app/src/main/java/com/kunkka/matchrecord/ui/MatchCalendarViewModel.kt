@@ -49,6 +49,10 @@ class MatchCalendarViewModel(application: Application) : AndroidViewModel(applic
     var status by mutableStateOf("")
         private set
 
+    fun clearStatus() {
+        status = ""
+    }
+
     val dayStatsByDate: Map<LocalDate, CalendarDayStats>
         get() = aggregateDayStatsForMonth(allMatches, displayedMonth)
 

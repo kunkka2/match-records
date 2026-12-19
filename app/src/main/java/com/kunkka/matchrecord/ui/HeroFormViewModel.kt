@@ -21,6 +21,11 @@ class HeroFormViewModel(application: Application) : AndroidViewModel(application
         private set
     var status by mutableStateOf("")
         private set
+
+    fun clearStatus() {
+        status = ""
+    }
+
     var loading by mutableStateOf(false)
         private set
     var heroes by mutableStateOf<List<Hero>>(emptyList())
