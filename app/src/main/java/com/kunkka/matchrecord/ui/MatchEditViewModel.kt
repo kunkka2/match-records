@@ -105,6 +105,9 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     var currentRecordId by mutableStateOf(UUID.randomUUID().toString())
         private set
 
+    var matchOrdinal by mutableStateOf<Int?>(null)
+        private set
+
     init {
         refreshHeroes()
     }
@@ -314,7 +317,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     /** Loads an existing [MatchRecord] into the editor form. */
-    fun loadMatch(record: MatchRecord) {
+    fun loadMatch(record: MatchRecord, ordinal: Int? = null) {
         flushPendingAutoSave()
         radiantPicks = normalizeTeamPicks(record.radiantPicks)
         direPicks = normalizeTeamPicks(record.direPicks)
@@ -337,6 +340,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         activePicker = null
         status = ""
         currentRecordId = record.id
+        matchOrdinal = ordinal
         savedRecordIds += record.id
     }
 
@@ -345,7 +349,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
             picks.getOrElse(index) { HeroPick() }
         }
 
-    fun resetForm() {
+    fun resetForm(nextMatchOrdinal: Int? = null) {
         flushPendingAutoSave()
         radiantPicks = emptyTeamPicks()
         direPicks = emptyTeamPicks()
@@ -358,6 +362,7 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         activePicker = null
         status = ""
         currentRecordId = UUID.randomUUID().toString()
+        matchOrdinal = nextMatchOrdinal
     }
 
     fun saveMatch() {

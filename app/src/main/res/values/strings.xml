@@ -28,6 +28,7 @@
     <string name="filter_prev_day">&lt;</string>
     <string name="filter_next_day">&gt;</string>
     <string name="selected_date_result_summary">%1$d M = %2$d W + %3$d L</string>
+    <string name="match_ordinal">%1$02d</string>
     <string name="match_status_ongoing">In Progress</string>
     <string name="player_hero_unmarked">Player hero not marked</string>
     <string name="match_time_range">%1$s – %2$s</string>
@@ -49,6 +50,7 @@
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>
     <string name="section_hero_draft">Hero Draft</string>
+    <string name="section_hero_draft_with_ordinal">Hero Draft · Game %1$02d</string>
     <string name="section_hero_draft_hint">Choose your hero and side, then pick the heroes for each team.</string>
     <string name="team_radiant">Radiant</string>
     <string name="team_dire">Dire</string>

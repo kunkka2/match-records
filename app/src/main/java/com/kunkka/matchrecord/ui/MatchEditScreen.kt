@@ -76,6 +76,7 @@ fun MatchEditScreen(
         startTime = vm.startTime,
         endTime = vm.endTime,
         durationInput = vm.durationInput,
+        matchOrdinal = vm.matchOrdinal,
         isDurationManual = vm.isDurationManual,
         result = vm.result,
         activePicker = vm.activePicker,
@@ -95,7 +96,7 @@ fun MatchEditScreen(
         onResetDurationAuto = vm::resetDurationToAuto,
         onSelectResult = vm::selectResult,
         onSaveClick = vm::saveMatch,
-        onResetClick = vm::resetForm,
+        onResetClick = { vm.resetForm() },
         onBackClick = onBackClick,
         onOpenHeroData = onOpenHeroData,
         modifier = modifier
@@ -115,6 +116,7 @@ fun MatchEditScreenContent(
     isDurationManual: Boolean,
     result: MatchResult?,
     modifier: Modifier = Modifier,
+    matchOrdinal: Int? = null,
     activePicker: HeroPickerTarget? = null,
     saving: Boolean = false,
     playerSide: TeamSide = TeamSide.RADIANT,
@@ -163,7 +165,11 @@ fun MatchEditScreenContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SectionHeader(
-                title = stringResource(R.string.section_hero_draft),
+                title = if (matchOrdinal != null) {
+                    stringResource(R.string.section_hero_draft_with_ordinal, matchOrdinal)
+                } else {
+                    stringResource(R.string.section_hero_draft)
+                },
                 subtitle = stringResource(R.string.section_hero_draft_hint)
             )
 

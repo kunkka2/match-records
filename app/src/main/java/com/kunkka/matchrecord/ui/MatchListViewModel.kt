@@ -49,6 +49,20 @@ class MatchListViewModel(application: Application) : AndroidViewModel(applicatio
             .distinct()
             .sortedDescending()
 
+    fun matchOrdinal(record: MatchRecord): Int {
+        val sameDayMatches = allMatches.filter { it.resolveDate() == record.resolveDate() }
+        val newestFirstIndex = sortMatchesNewestFirst(sameDayMatches)
+            .indexOfFirst { it.id == record.id }
+        return if (newestFirstIndex >= 0) {
+            sameDayMatches.size - newestFirstIndex
+        } else {
+            sameDayMatches.size + 1
+        }
+    }
+
+    fun nextMatchOrdinalToday(): Int =
+        allMatches.count { it.resolveDate() == LocalDate.now() } + 1
+
     init {
         refreshMatches()
     }

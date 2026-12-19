@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -196,9 +197,10 @@ fun MatchListScreenContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
-                    items(matches, key = { it.id }) { record ->
+                    itemsIndexed(matches, key = { _, record -> record.id }) { index, record ->
                         MatchHistoryCard(
                             record = record,
+                            ordinal = matches.size - index,
                             onEditClick = { onEditMatch(record) },
                             onResultClick = { clicked -> onResultClick(record.id, clicked) },
                             onDeleteClick = { pendingDelete = record }
@@ -323,6 +325,7 @@ private fun DayFilterCard(
 @Composable
 private fun MatchHistoryCard(
     record: MatchRecord,
+    ordinal: Int,
     onEditClick: () -> Unit,
     onResultClick: (MatchResult) -> Unit,
     onDeleteClick: () -> Unit,
@@ -357,7 +360,7 @@ private fun MatchHistoryCard(
             modifier = Modifier
                 .padding(12.dp)
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -369,6 +372,12 @@ private fun MatchHistoryCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    StatusBadge(
+                        text = stringResource(R.string.match_ordinal, ordinal),
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
                     Text(
                         text = playerHeroName,
                         style = MaterialTheme.typography.titleMedium,

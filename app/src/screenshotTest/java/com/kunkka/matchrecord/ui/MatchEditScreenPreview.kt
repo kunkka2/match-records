@@ -34,7 +34,8 @@ fun MatchEditDefaultPreview() {
             endTime = "",
             durationInput = "",
             isDurationManual = false,
-            result = null
+            result = null,
+            matchOrdinal = 3
         )
     }
 }
@@ -66,7 +67,8 @@ fun MatchEditPopulatedPreview() {
             endTime = "2026-12-18 14:42",
             durationInput = "42",
             isDurationManual = false,
-            result = MatchResult.WIN
+            result = MatchResult.WIN,
+            matchOrdinal = 3
         )
     }
 }
@@ -84,6 +86,7 @@ fun MatchEditHeroPickerPreview() {
             durationInput = "",
             isDurationManual = false,
             result = null,
+            matchOrdinal = 3,
             activePicker = HeroPickerTarget(TeamSide.RADIANT, 0)
         )
     }

@@ -153,11 +153,14 @@ fun MatchRecordApp(
                     MatchListScreen(
                         vm = matchListViewModel,
                         onNewMatch = {
-                            matchEditViewModel.resetForm()
+                            matchEditViewModel.resetForm(matchListViewModel.nextMatchOrdinalToday())
                             navigator.navigateTo(AppRoute.MATCH_EDITOR)
                         },
                         onEditMatch = { record ->
-                            matchEditViewModel.loadMatch(record)
+                            matchEditViewModel.loadMatch(
+                                record,
+                                matchListViewModel.matchOrdinal(record)
+                            )
                             navigator.navigateTo(AppRoute.MATCH_EDITOR)
                         },
                         onBackClick = if (backFromCalendar) {
