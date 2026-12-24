@@ -1,6 +1,8 @@
 name: Build Release APK
 
 on:
+  pull_request:
+    branches: [master]
   push:
     tags:
       - 'v*'
