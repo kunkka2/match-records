@@ -49,13 +49,15 @@
 
     <!-- Match Record Editor -->
     <string name="match_record_editor_title">Match Record Editor</string>
-    <string name="match_game_title">Game %1$02d</string>
+    <string name="match_game_title">Game #%1$d</string>
     <string name="section_hero_draft">Hero Draft</string>
     <string name="section_hero_draft_hint">Choose your hero and side, then pick the heroes for each team.</string>
     <string name="team_radiant">Radiant</string>
     <string name="team_dire">Dire</string>
-    <string name="team_picks_count">%1$d / 5</string>
+    <string name="team_picks_count">%1$d/5</string>
     <string name="hero_slot_label">Hero %1$d</string>
+    <string name="pick_hero_placeholder">Pick hero</string>
+    <string name="player_you_tag">You</string>
     <string name="player_hero_label">Your Hero</string>
     <string name="player_side_label">Your Side</string>
     <string name="player_hero_no_open_slot">No empty slot is available on %1$s.</string>
@@ -73,17 +75,19 @@
 
     <!-- Time & Duration -->
     <string name="section_match_timing">Match Timing</string>
-    <string name="start_time_label">Start Time</string>
-    <string name="end_time_label">End Time</string>
-    <string name="time_input_placeholder">YYYY-MM-DD HH:mm</string>
+    <string name="start_time_label">Start</string>
+    <string name="end_time_label">End</string>
+    <string name="time_input_placeholder">HH:mm</string>
     <string name="use_current_time">Now</string>
-    <string name="duration_label">Match Duration (min)</string>
-    <string name="duration_placeholder">Auto (End - Start)</string>
+    <string name="duration_label">Duration</string>
+    <string name="duration_placeholder">0</string>
+    <string name="duration_unit_auto">min · Auto</string>
+    <string name="duration_unit_manual">min ·</string>
     <string name="duration_auto_helper">Auto-calculated from End - Start (%1$d min)</string>
     <string name="duration_manual_helper">Custom duration</string>
     <string name="duration_auto_reset">Auto</string>
-    <string name="invalid_time_format_error">Use format YYYY-MM-DD HH:mm</string>
-    <string name="end_before_start_error">End time must not be earlier than start time</string>
+    <string name="invalid_time_format_error">Use HH:mm</string>
+    <string name="end_before_start_error">End before start</string>
     <string name="invalid_duration_error">Enter a non-negative integer</string>
 
     <!-- Match Result -->
@@ -92,6 +96,7 @@
     <string name="result_loss">Loss</string>
 
     <!-- Actions & Status -->
+    <string name="save_action">Save</string>
     <string name="save_match_record">Save Match Record</string>
     <string name="reset_match_form">Reset</string>
     <string name="match_saved_status">Match saved (%1$d total records)</string>
