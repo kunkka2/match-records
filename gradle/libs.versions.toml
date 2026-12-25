@@ -16,6 +16,7 @@ screenshot = "0.0.1-alpha07" # 与 AGP 8.5.2 兼容的版本
 # Testing
 compose_test = "2024.09.00"
 android_test = "1.0.0-alpha08"
+multiplatform_markdown_renderer = "0.43.0"
 
 # Android Gradle Plugin
 agp = "8.5.2"
@@ -34,6 +35,8 @@ androidx_compose_ui_tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx_compose_ui_test_junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx_compose_ui_test_manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx_compose_screenshot = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "androidx_compose_screenshot" }
+multiplatform_markdown_renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "multiplatform_markdown_renderer" }
+multiplatform_markdown_renderer_m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "multiplatform_markdown_renderer" }
 
 # AndroidX libraries
 androidx_core_ktx = { module = "androidx.core:core-ktx", version.ref = "androidx_core_ktx" }

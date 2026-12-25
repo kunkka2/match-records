@@ -5,7 +5,6 @@
 ## 1. 项目概述
 
 - 项目类型：Android 应用
-- 开发编辑器：Zed（使用其内置 AI 功能进行开发）
 - 开发语言：Kotlin（必选）
 - UI 框架：Jetpack Compose（必选）
 - 设计系统：Material Design 3（必选，Material Version 3）
