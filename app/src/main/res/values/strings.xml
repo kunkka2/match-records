@@ -19,8 +19,17 @@
     <string name="nav_calendar">Calendar</string>
     <string name="nav_match_editor">Match Editor</string>
     <string name="nav_hero_data">Hero Data</string>
+    <string name="nav_markdown">Markdown</string>
     <string name="nav_back">Back</string>
     <string name="open_hero_data">Fetch Heroes</string>
+
+    <!-- Markdown Preview -->
+    <string name="markdown_preview_title">Markdown Preview</string>
+    <string name="markdown_open_file">Open Markdown File</string>
+    <string name="markdown_choose_file_hint">Choose a Markdown file to preview it.</string>
+    <string name="markdown_loading">Loading Markdown file…</string>
+    <string name="markdown_read_failed">Unable to read this file. Select it again.</string>
+    <string name="markdown_permission_failed">Unable to keep access to this file. Please select it again.</string>
 
     <!-- Match List -->
     <string name="new_match">New Match</string>

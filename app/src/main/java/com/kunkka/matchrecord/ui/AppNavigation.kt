@@ -39,7 +39,8 @@ enum class AppRoute {
     MATCH_LIST,
     MATCH_CALENDAR,
     MATCH_EDITOR,
-    HERO_DATA
+    HERO_DATA,
+    MARKDOWN_PREVIEW
 }
 
 /** Manages the in-app navigation back stack across all pages. */
@@ -127,7 +128,7 @@ fun MatchRecordApp(
             }
             AppRoute.MATCH_CALENDAR -> matchCalendarViewModel.refreshMatches()
             AppRoute.MATCH_EDITOR -> matchEditViewModel.refreshHeroes()
-            AppRoute.HERO_DATA -> Unit
+            AppRoute.HERO_DATA, AppRoute.MARKDOWN_PREVIEW -> Unit
         }
     }
 
@@ -201,6 +202,8 @@ fun MatchRecordApp(
                         }
                     )
                 }
+
+                AppRoute.MARKDOWN_PREVIEW -> MarkdownPreviewScreen()
             }
         }
     }
@@ -244,6 +247,18 @@ fun AppBottomNavigationBar(
             label = {
                 Text(
                     text = stringResource(R.string.nav_hero_data),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        )
+        NavigationBarItem(
+            selected = currentRoute == AppRoute.MARKDOWN_PREVIEW,
+            onClick = { onSelectRoute(AppRoute.MARKDOWN_PREVIEW) },
+            icon = { MarkdownNavIcon() },
+            label = {
+                Text(
+                    text = stringResource(R.string.nav_markdown),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -370,6 +385,39 @@ private fun HeroDataNavIcon(modifier: Modifier = Modifier) {
             size = Size(14.dp.toPx(), 13.dp.toPx()),
             cornerRadius = CornerRadius(3.dp.toPx()),
             style = stroke
+        )
+    }
+}
+
+@Composable
+private fun MarkdownNavIcon(modifier: Modifier = Modifier) {
+    val tint = LocalContentColor.current
+    Canvas(modifier = modifier.size(20.dp)) {
+        val strokeWidth = 1.8.dp.toPx()
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(3.dp.toPx(), 2.dp.toPx()),
+            size = Size(14.dp.toPx(), 16.dp.toPx()),
+            cornerRadius = CornerRadius(2.dp.toPx()),
+            style = Stroke(width = strokeWidth)
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 7.dp.toPx()),
+            end = Offset(14.dp.toPx(), 7.dp.toPx()),
+            strokeWidth = strokeWidth
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 11.dp.toPx()),
+            end = Offset(14.dp.toPx(), 11.dp.toPx()),
+            strokeWidth = strokeWidth
+        )
+        drawLine(
+            color = tint,
+            start = Offset(6.dp.toPx(), 15.dp.toPx()),
+            end = Offset(11.dp.toPx(), 15.dp.toPx()),
+            strokeWidth = strokeWidth
         )
     }
 }
