@@ -30,7 +30,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Update Reference Screenshots
-        run: ./gradlew updateDebugScreenshotTest
+        run: ./gradlew clean && ./gradlew updateDebugScreenshotTest
       - name: Collect PNGs into flat directory
         run: |
             mkdir -p pngs
