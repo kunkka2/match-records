@@ -1,19 +1,19 @@
 name: Render Compose Previews
 
 on:
+  pull_request:
+    branches: [master]
   push:
     branches: [ "master" ]
   workflow_dispatch:
 
 jobs:
   compose-preview:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     # Grant permissions for artifacts and pages
     permissions:
-      contents: write
-      pages: write
-      id-token: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,15 +25,12 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Update Reference Screenshots
         run: ./gradlew updateDebugScreenshotTest
-      - name: Debug - Find generated PNGs
-        run: find . -name "*.png" -not -path "./"
       - name: Collect PNGs into flat directory
         run: |
             mkdir -p pngs
