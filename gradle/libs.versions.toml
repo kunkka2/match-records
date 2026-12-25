@@ -16,7 +16,7 @@ screenshot = "0.0.1-alpha07" # 与 AGP 8.5.2 兼容的版本
 # Testing
 compose_test = "2024.09.00"
 android_test = "1.0.0-alpha08"
-multiplatform_markdown_renderer = "0.39.2"
+multiplatform_markdown_renderer = "0.38.1"
 
 # Android Gradle Plugin
 agp = "8.5.2"
