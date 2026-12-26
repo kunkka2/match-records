@@ -254,21 +254,6 @@ fun MatchEditScreenContent(
                 }
             )
         },
-        bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.background,
-                tonalElevation = 2.dp
-            ) {
-                Button(
-                    onClick = onSwapTeams,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(stringResource(R.string.swap_teams))
-                }
-            }
-        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -409,6 +394,19 @@ fun MatchEditScreenContent(
                 cardColors = cardColors,
                 onSelectResult = onSelectResult
             )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                ResultOptionButton(
+                    label = stringResource(R.string.swap_teams),
+                    selected = false,
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    onClick = onSwapTeams
+                )
+            }
         }
     }
 }
@@ -430,8 +428,8 @@ private fun PlayerHeroSelectorCard(
     var query by remember(selectedHeroName) { mutableStateOf(selectedHeroName) }
     var expanded by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    val filteredHeroes = remember(heroes, query) {
-        HeroSearchMatcher.filter(heroes, query)
+    var filteredHeroes by remember(heroes, selectedHeroName) {
+        mutableStateOf(HeroSearchMatcher.filter(heroes, selectedHeroName))
     }
     val hasHero = selectedHeroName.isNotBlank()
 
@@ -516,7 +514,12 @@ private fun PlayerHeroSelectorCard(
                             OutlinedTextField(
                                 value = query,
                                 onValueChange = { input ->
-                                    query = HeroSearchMatcher.trimLeft(input)
+                                    val updatedQuery = HeroSearchMatcher.trimLeft(input)
+                                    query = updatedQuery
+                                    val suggestions = HeroSearchMatcher.filter(heroes, updatedQuery)
+                                    if (suggestions != filteredHeroes) {
+                                        filteredHeroes = suggestions
+                                    }
                                     expanded = heroes.isNotEmpty()
                                 },
                                 singleLine = true,
@@ -543,7 +546,7 @@ private fun PlayerHeroSelectorCard(
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded && filteredHeroes.isNotEmpty(),
-                                onDismissRequest = { expanded = false }
+                                onDismissRequest = {}
                             ) {
                                 filteredHeroes.forEach { hero ->
                                     DropdownMenuItem(
@@ -840,8 +843,8 @@ private fun HeroSlotPickerCard(
     var selectedHero by remember(pickerTarget, initialPick) { mutableStateOf(initialPick.hero) }
     var expanded by remember(pickerTarget) { mutableStateOf(true) }
     val focusRequester = remember(pickerTarget) { FocusRequester() }
-    val filteredHeroes = remember(heroes, query) {
-        HeroSearchMatcher.filter(heroes, query)
+    var filteredHeroes by remember(heroes, pickerTarget, initialPick) {
+        mutableStateOf(HeroSearchMatcher.filter(heroes, initialPick.displayName))
     }
 
     OutlinedCard(
@@ -868,9 +871,14 @@ private fun HeroSlotPickerCard(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { input ->
-                            query = HeroSearchMatcher.trimLeft(input)
+                            val updatedQuery = HeroSearchMatcher.trimLeft(input)
+                            query = updatedQuery
+                            val suggestions = HeroSearchMatcher.filter(heroes, updatedQuery)
+                            if (suggestions != filteredHeroes) {
+                                filteredHeroes = suggestions
+                            }
                             selectedHero = heroes.firstOrNull {
-                                it.name.equals(query.trimEnd(), ignoreCase = true)
+                                it.name.equals(updatedQuery.trimEnd(), ignoreCase = true)
                             }
                             expanded = true
                         },
@@ -887,7 +895,7 @@ private fun HeroSlotPickerCard(
                     )
                     ExposedDropdownMenu(
                         expanded = expanded && filteredHeroes.isNotEmpty(),
-                        onDismissRequest = { expanded = false }
+                        onDismissRequest = {}
                     ) {
                         filteredHeroes.forEach { hero ->
                             val isPickedElsewhere = hero.id in pickedHeroIds
