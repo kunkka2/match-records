@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.R
+import com.kunkka.matchrecord.data.HeroPick
 import com.kunkka.matchrecord.data.MatchRecord
 import com.kunkka.matchrecord.data.MatchResult
 import com.kunkka.matchrecord.data.TeamSide
@@ -109,6 +113,7 @@ fun MatchListScreenContent(
     onBackClick: (() -> Unit)? = null
 ) {
     var pendingDelete by remember { mutableStateOf<MatchRecord?>(null) }
+    var selectedDetails by remember { mutableStateOf<Pair<MatchRecord, Int>?>(null) }
     val listState = rememberLazyListState()
     val matchToContinue = matches.firstOrNull()?.takeIf {
         it.isOngoing && it.result == null
@@ -201,7 +206,8 @@ fun MatchListScreenContent(
                         MatchHistoryCard(
                             record = record,
                             ordinal = matches.size - index,
-                            onEditClick = { onEditMatch(record) },
+                            onHeroClick = { onEditMatch(record) },
+                            onDetailsClick = { selectedDetails = record to (matches.size - index) },
                             onResultClick = { clicked -> onResultClick(record.id, clicked) },
                             onDeleteClick = { pendingDelete = record }
                         )
@@ -233,6 +239,14 @@ fun MatchListScreenContent(
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
+            )
+        }
+
+        selectedDetails?.let { (record, ordinal) ->
+            MatchDetailsDialog(
+                record = record,
+                ordinal = ordinal,
+                onDismiss = { selectedDetails = null }
             )
         }
     }
@@ -326,7 +340,8 @@ private fun DayFilterCard(
 private fun MatchHistoryCard(
     record: MatchRecord,
     ordinal: Int,
-    onEditClick: () -> Unit,
+    onHeroClick: () -> Unit,
+    onDetailsClick: () -> Unit,
     onResultClick: (MatchResult) -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -335,7 +350,7 @@ private fun MatchHistoryCard(
     val playerHeroName = playerPick?.second?.displayName?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.player_hero_unmarked)
     val playerSide = playerPick?.first
-    var actionsExpanded by remember(record.id) { mutableStateOf(false) }
+    var heroMenuExpanded by remember(record.id) { mutableStateOf(false) }
 
     val startTime = record.startTime.toDisplayTime()
     val endTime = record.endTime.toDisplayTime()
@@ -367,24 +382,74 @@ private fun MatchHistoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    StatusBadge(
-                        text = stringResource(R.string.match_ordinal, ordinal),
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                StatusBadge(
+                    text = stringResource(R.string.match_ordinal, ordinal),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
-                    Text(
-                        text = playerHeroName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Box(modifier = Modifier.weight(1f)) {
+                    TextButton(
+                        onClick = { heroMenuExpanded = true },
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = playerHeroName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = heroMenuExpanded,
+                        onDismissRequest = { heroMenuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.match_details_action)) },
+                            onClick = {
+                                heroMenuExpanded = false
+                                onDetailsClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit_match)) },
+                            onClick = {
+                                heroMenuExpanded = false
+                                onHeroClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(R.string.action_delete),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            onClick = {
+                                heroMenuExpanded = false
+                                onDeleteClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.result_win)) },
+                            onClick = {
+                                heroMenuExpanded = false
+                                onResultClick(MatchResult.WIN)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.result_loss)) },
+                            onClick = {
+                                heroMenuExpanded = false
+                                onResultClick(MatchResult.LOSS)
+                            }
+                        )
+                    }
                 }
 
                 StatusBadge(
@@ -435,52 +500,131 @@ private fun MatchHistoryCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+            }
+        }
+    }
+}
 
-                Box {
-                    TextButton(
-                        onClick = { actionsExpanded = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                    ) {
-                        Text(stringResource(R.string.match_actions))
-                    }
-                    DropdownMenu(
-                        expanded = actionsExpanded,
-                        onDismissRequest = { actionsExpanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.edit_match)) },
-                            onClick = {
-                                actionsExpanded = false
-                                onEditClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(R.string.action_delete),
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            },
-                            onClick = {
-                                actionsExpanded = false
-                                onDeleteClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.result_win)) },
-                            onClick = {
-                                actionsExpanded = false
-                                onResultClick(MatchResult.WIN)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.result_loss)) },
-                            onClick = {
-                                actionsExpanded = false
-                                onResultClick(MatchResult.LOSS)
-                            }
-                        )
-                    }
+@Composable
+private fun MatchDetailsDialog(
+    record: MatchRecord,
+    ordinal: Int,
+    onDismiss: () -> Unit
+) {
+    val duration = record.durationMinutes?.let {
+        stringResource(R.string.match_duration_minutes, it)
+    } ?: stringResource(R.string.unknown)
+    val result = stringResource(
+        when (record.result) {
+            MatchResult.WIN -> R.string.result_win
+            MatchResult.LOSS -> R.string.result_loss
+            null -> R.string.match_status_ongoing
+        }
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.match_details_title, ordinal)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.section_match_timing),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    MatchDetailValue(
+                        label = stringResource(R.string.start_time_label),
+                        value = record.startTime.ifBlank { stringResource(R.string.unknown) }
+                    )
+                    MatchDetailValue(
+                        label = stringResource(R.string.end_time_label),
+                        value = record.endTime.ifBlank { stringResource(R.string.unknown) }
+                    )
+                    MatchDetailValue(
+                        label = stringResource(R.string.duration_label),
+                        value = duration
+                    )
+                    MatchDetailValue(
+                        label = stringResource(R.string.match_details_result),
+                        value = result
+                    )
+                }
+
+                MatchDetailsTeam(
+                    title = stringResource(R.string.team_radiant),
+                    picks = record.radiantPicks
+                )
+                MatchDetailsTeam(
+                    title = stringResource(R.string.team_dire),
+                    picks = record.direPicks
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_close))
+            }
+        }
+    )
+}
+
+@Composable
+private fun MatchDetailValue(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+    }
+}
+
+@Composable
+private fun MatchDetailsTeam(title: String, picks: List<HeroPick>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
+        picks.forEachIndexed { index, pick ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.match_details_hero_line,
+                        stringResource(R.string.hero_slot_label, index + 1),
+                        pick.displayName.ifBlank { stringResource(R.string.unknown) }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                if (pick.isCurrentPlayer) {
+                    Text(
+                        text = stringResource(R.string.player_you_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
                 }
             }
         }

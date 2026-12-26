@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
@@ -100,6 +101,7 @@ fun HeroFormScreenContent(
     val filteredHeroes = remember(heroes, selectedHeroName) {
         HeroSearchMatcher.filter(heroes, selectedHeroName)
     }
+    var heroFieldFocused by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -165,18 +167,27 @@ fun HeroFormScreenContent(
                         },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
+                            .onFocusChanged { focusState ->
+                                heroFieldFocused = focusState.isFocused
+                                if (!focusState.isFocused) onExpandedChange(false)
+                            }
                             .menuAnchor()
                             .fillMaxWidth()
                     )
                 }
                 ExposedDropdownMenu(
                     expanded = expanded && filteredHeroes.isNotEmpty(),
-                    onDismissRequest = { onExpandedChange(false) }
+                    onDismissRequest = {
+                        if (!heroFieldFocused) onExpandedChange(false)
+                    }
                 ) {
                     filteredHeroes.forEach { hero ->
                         DropdownMenuItem(
                             text = { Text(hero.name) },
-                            onClick = { onSelectHero(hero) }
+                            onClick = {
+                                onSelectHero(hero)
+                                onExpandedChange(false)
+                            }
                         )
                     }
                 }

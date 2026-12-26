@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -410,6 +411,7 @@ private fun PlayerHeroSelectorCard(
     var isEditing by remember(selectedHeroName) { mutableStateOf(false) }
     var query by remember(selectedHeroName) { mutableStateOf(selectedHeroName) }
     var expanded by remember { mutableStateOf(false) }
+    var heroFieldFocused by remember { mutableStateOf(false) }
     val filteredHeroes = remember(heroes, query) {
         HeroSearchMatcher.filter(heroes, query)
     }
@@ -517,12 +519,18 @@ private fun PlayerHeroSelectorCard(
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                                 },
                                 modifier = Modifier
+                                    .onFocusChanged { focusState ->
+                                        heroFieldFocused = focusState.isFocused
+                                        if (!focusState.isFocused) expanded = false
+                                    }
                                     .menuAnchor(MenuAnchorType.PrimaryEditable)
                                     .fillMaxWidth()
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded && filteredHeroes.isNotEmpty(),
-                                onDismissRequest = { expanded = false }
+                                onDismissRequest = {
+                                    if (!heroFieldFocused) expanded = false
+                                }
                             ) {
                                 filteredHeroes.forEach { hero ->
                                     DropdownMenuItem(
@@ -818,6 +826,7 @@ private fun HeroSlotPickerCard(
     var query by remember(pickerTarget, initialPick) { mutableStateOf(initialPick.displayName) }
     var selectedHero by remember(pickerTarget, initialPick) { mutableStateOf(initialPick.hero) }
     var expanded by remember(pickerTarget) { mutableStateOf(true) }
+    var heroFieldFocused by remember(pickerTarget) { mutableStateOf(false) }
     val filteredHeroes = remember(heroes, query) {
         HeroSearchMatcher.filter(heroes, query)
     }
@@ -859,12 +868,18 @@ private fun HeroSlotPickerCard(
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                         },
                         modifier = Modifier
+                            .onFocusChanged { focusState ->
+                                heroFieldFocused = focusState.isFocused
+                                if (!focusState.isFocused) expanded = false
+                            }
                             .menuAnchor(MenuAnchorType.PrimaryEditable)
                             .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = expanded && filteredHeroes.isNotEmpty(),
-                        onDismissRequest = { expanded = false }
+                        onDismissRequest = {
+                            if (!heroFieldFocused) expanded = false
+                        }
                     ) {
                         filteredHeroes.forEach { hero ->
                             val isPickedElsewhere = hero.id in pickedHeroIds
@@ -888,6 +903,7 @@ private fun HeroSlotPickerCard(
                                 onClick = {
                                     selectedHero = hero
                                     query = hero.name
+                                    expanded = false
                                     onConfirm(hero, hero.name)
                                 }
                             )
