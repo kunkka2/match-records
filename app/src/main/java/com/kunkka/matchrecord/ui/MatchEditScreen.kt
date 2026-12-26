@@ -54,7 +54,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -125,6 +126,7 @@ fun MatchEditScreen(
         onSelectPlayerHero = vm::selectPlayerHero,
         onClearPlayerHero = vm::clearPlayerHero,
         onSelectPlayerSide = vm::selectPlayerSide,
+        onSwapTeams = vm::swapTeams,
         onStartTimeChange = vm::onStartTimeChange,
         onEndTimeChange = vm::onEndTimeChange,
         onSetStartTimeNow = vm::setStartTimeNow,
@@ -164,6 +166,7 @@ fun MatchEditScreenContent(
     onSelectPlayerHero: (Hero?, String) -> Unit = { _, _ -> },
     onClearPlayerHero: () -> Unit = {},
     onSelectPlayerSide: (TeamSide) -> Unit = {},
+    onSwapTeams: () -> Unit = {},
     onStartTimeChange: (String) -> Unit = {},
     onEndTimeChange: (String) -> Unit = {},
     onSetStartTimeNow: () -> Unit = {},
@@ -250,6 +253,21 @@ fun MatchEditScreenContent(
                     }
                 }
             )
+        },
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                tonalElevation = 2.dp
+            ) {
+                Button(
+                    onClick = onSwapTeams,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(stringResource(R.string.swap_teams))
+                }
+            }
         }
     ) { padding ->
         Column(
@@ -408,10 +426,10 @@ private fun PlayerHeroSelectorCard(
     onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isEditing by remember(selectedHeroName) { mutableStateOf(false) }
+    var isEditing by remember { mutableStateOf(false) }
     var query by remember(selectedHeroName) { mutableStateOf(selectedHeroName) }
     var expanded by remember { mutableStateOf(false) }
-    var heroFieldFocused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
     val filteredHeroes = remember(heroes, query) {
         HeroSearchMatcher.filter(heroes, query)
     }
@@ -519,18 +537,13 @@ private fun PlayerHeroSelectorCard(
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                                 },
                                 modifier = Modifier
-                                    .onFocusChanged { focusState ->
-                                        heroFieldFocused = focusState.isFocused
-                                        if (!focusState.isFocused) expanded = false
-                                    }
+                                    .focusRequester(focusRequester)
                                     .menuAnchor(MenuAnchorType.PrimaryEditable)
                                     .fillMaxWidth()
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded && filteredHeroes.isNotEmpty(),
-                                onDismissRequest = {
-                                    if (!heroFieldFocused) expanded = false
-                                }
+                                onDismissRequest = { expanded = false }
                             ) {
                                 filteredHeroes.forEach { hero ->
                                     DropdownMenuItem(
@@ -539,7 +552,7 @@ private fun PlayerHeroSelectorCard(
                                             query = hero.name
                                             expanded = false
                                             onSelectHero(hero, hero.name)
-                                            isEditing = false
+                                            focusRequester.requestFocus()
                                         }
                                     )
                                 }
@@ -826,7 +839,7 @@ private fun HeroSlotPickerCard(
     var query by remember(pickerTarget, initialPick) { mutableStateOf(initialPick.displayName) }
     var selectedHero by remember(pickerTarget, initialPick) { mutableStateOf(initialPick.hero) }
     var expanded by remember(pickerTarget) { mutableStateOf(true) }
-    var heroFieldFocused by remember(pickerTarget) { mutableStateOf(false) }
+    val focusRequester = remember(pickerTarget) { FocusRequester() }
     val filteredHeroes = remember(heroes, query) {
         HeroSearchMatcher.filter(heroes, query)
     }
@@ -868,18 +881,13 @@ private fun HeroSlotPickerCard(
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                         },
                         modifier = Modifier
-                            .onFocusChanged { focusState ->
-                                heroFieldFocused = focusState.isFocused
-                                if (!focusState.isFocused) expanded = false
-                            }
+                            .focusRequester(focusRequester)
                             .menuAnchor(MenuAnchorType.PrimaryEditable)
                             .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = expanded && filteredHeroes.isNotEmpty(),
-                        onDismissRequest = {
-                            if (!heroFieldFocused) expanded = false
-                        }
+                        onDismissRequest = { expanded = false }
                     ) {
                         filteredHeroes.forEach { hero ->
                             val isPickedElsewhere = hero.id in pickedHeroIds
@@ -904,7 +912,7 @@ private fun HeroSlotPickerCard(
                                     selectedHero = hero
                                     query = hero.name
                                     expanded = false
-                                    onConfirm(hero, hero.name)
+                                    focusRequester.requestFocus()
                                 }
                             )
                         }

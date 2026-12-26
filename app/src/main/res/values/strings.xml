@@ -67,6 +67,7 @@
     <string name="section_hero_draft_hint">Choose your hero and side, then pick the heroes for each team.</string>
     <string name="team_radiant">Radiant</string>
     <string name="team_dire">Dire</string>
+    <string name="swap_teams">Swap Teams</string>
     <string name="team_picks_count">%1$d/5</string>
     <string name="hero_slot_label">Hero %1$d</string>
     <string name="pick_hero_placeholder">Pick hero</string>

@@ -127,6 +127,15 @@ class MatchEditViewModel(application: Application) : AndroidViewModel(applicatio
         activePicker = null
     }
 
+    fun swapTeams() {
+        val previousRadiantPicks = radiantPicks
+        radiantPicks = direPicks
+        direPicks = previousRadiantPicks
+        playerSide = if (playerSide == TeamSide.RADIANT) TeamSide.DIRE else TeamSide.RADIANT
+        activePicker = null
+        scheduleAutoSave()
+    }
+
     /**
      * Updates a hero slot pick. When [isCurrentPlayer] is true, any previous
      * current-player mark across both teams is cleared so only one slot represents the user.
