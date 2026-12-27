@@ -917,10 +917,7 @@ private fun HeroSlotPickerCard(
                                 },
                                 enabled = !isPickedElsewhere,
                                 onClick = {
-                                    selectedHero = hero
-                                    query = hero.name
-                                    expanded = false
-                                    focusRequester.requestFocus()
+                                    onConfirm(hero, hero.name)
                                 }
                             )
                         }
