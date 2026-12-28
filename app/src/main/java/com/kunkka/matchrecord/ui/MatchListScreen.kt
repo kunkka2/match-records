@@ -506,7 +506,7 @@ private fun MatchHistoryCard(
 }
 
 @Composable
-private fun MatchDetailsDialog(
+internal fun MatchDetailsDialog(
     record: MatchRecord,
     ordinal: Int,
     onDismiss: () -> Unit
@@ -613,7 +613,7 @@ private fun MatchDetailsTeam(title: String, picks: List<HeroPick>) {
                     text = stringResource(
                         R.string.match_details_hero_line,
                         stringResource(R.string.hero_slot_label, index + 1),
-                        pick.displayName.ifBlank { stringResource(R.string.unknown) }
+                        pick.displayName
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)

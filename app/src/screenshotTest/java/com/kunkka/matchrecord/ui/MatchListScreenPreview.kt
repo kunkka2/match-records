@@ -127,3 +127,21 @@ fun MatchListOtherDayPreview() {
         )
     }
 }
+
+@Preview(name = "4_Match Details Dialog", showBackground = true, heightDp = 760)
+@Composable
+fun MatchDetailsDialogPreview() {
+    val match = previewSampleMatches[1].copy(
+        direPicks = previewSampleMatches[1].direPicks.toMutableList().apply {
+            set(2, HeroPick())
+        }
+    )
+
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        MatchDetailsDialog(
+            record = match,
+            ordinal = 2,
+            onDismiss = {}
+        )
+    }
+}
