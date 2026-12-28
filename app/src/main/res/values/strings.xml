@@ -46,7 +46,10 @@
     <string name="match_time_unscheduled">Time not set</string>
     <string name="match_duration_minutes">%1$d min</string>
     <string name="match_details_action">Details</string>
-    <string name="match_details_title">Match #%1$d Details</string>
+    <string name="match_details_title">Match #%1$d</string>
+    <string name="match_details_close_cd">Close match details</string>
+    <string name="match_status_finished">Finished</string>
+    <string name="match_details_unmarked">Unmarked</string>
     <string name="match_details_result">Result</string>
     <string name="match_details_hero_line">%1$s: %2$s</string>
     <string name="action_close">Close</string>
