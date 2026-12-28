@@ -511,18 +511,22 @@ private fun PlayerHeroSelectorCard(
                     NoSuggestionsTextInput {
                         ExposedDropdownMenuBox(
                             expanded = expanded,
-                            onExpandedChange = { expanded = it && heroes.isNotEmpty() }
+                            onExpandedChange = { expanded = it }
                         ) {
                             OutlinedTextField(
                                 value = query,
                                 onValueChange = { input ->
                                     val updatedQuery = HeroSearchMatcher.trimLeft(input)
+                                    val isDeleting = updatedQuery.length < query.length
                                     query = updatedQuery
                                     val suggestions = HeroSearchMatcher.filter(heroes, updatedQuery)
                                     if (suggestions != filteredHeroes) {
                                         filteredHeroes = suggestions
                                     }
-                                    expanded = heroes.isNotEmpty()
+                                    // 删除时不强制重新展开菜单，避免与删除操作争抢焦点
+                                    if (!isDeleting) {
+                                        expanded = heroes.isNotEmpty()
+                                    }
                                 },
                                 singleLine = true,
                                 keyboardOptions = HeroSearchKeyboardOptions,
@@ -548,7 +552,7 @@ private fun PlayerHeroSelectorCard(
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded && filteredHeroes.isNotEmpty(),
-                                onDismissRequest = { expanded = false }
+                                onDismissRequest = {}
                             ) {
                                 filteredHeroes.forEach { hero ->
                                     DropdownMenuItem(
