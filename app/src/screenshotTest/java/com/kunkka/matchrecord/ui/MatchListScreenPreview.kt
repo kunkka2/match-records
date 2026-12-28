@@ -128,7 +128,7 @@ fun MatchListOtherDayPreview() {
     }
 }
 
-@Preview(name = "4_Match Details Dialog", showBackground = true, heightDp = 760)
+@Preview(name = "4_Match Details Dialog", showBackground = true, widthDp = 390, heightDp = 884)
 @Composable
 fun MatchDetailsDialogPreview() {
     val match = previewSampleMatches[1].copy(
@@ -138,10 +138,31 @@ fun MatchDetailsDialogPreview() {
     )
 
     MaterialTheme(colorScheme = darkColorScheme()) {
-        MatchDetailsDialog(
+        MatchDetailsDialogContent(
             record = match,
             ordinal = 2,
-            onDismiss = {}
+            onDismiss = {},
+            onEditClick = {}
+        )
+    }
+}
+
+@Preview(name = "5_Match Details Loss", showBackground = true, widthDp = 390, heightDp = 884)
+@Composable
+fun MatchDetailsLossPreview() {
+    val match = previewSampleMatches[2].copy(
+        radiantPicks = previewSampleMatches[2].radiantPicks.map { it.copy(isCurrentPlayer = false) },
+        direPicks = previewSampleMatches[2].direPicks.mapIndexed { index, pick ->
+            pick.copy(isCurrentPlayer = index == 0)
+        }
+    )
+
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        MatchDetailsDialogContent(
+            record = match,
+            ordinal = 1,
+            onDismiss = {},
+            onEditClick = {}
         )
     }
 }

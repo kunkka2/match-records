@@ -1,6 +1,8 @@
 package com.kunkka.matchrecord.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,15 +11,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -25,6 +31,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,13 +49,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kunkka.matchrecord.R
 import com.kunkka.matchrecord.data.HeroPick
@@ -246,6 +269,10 @@ fun MatchListScreenContent(
             MatchDetailsDialog(
                 record = record,
                 ordinal = ordinal,
+                onEditClick = {
+                    selectedDetails = null
+                    onEditMatch(record)
+                },
                 onDismiss = { selectedDetails = null }
             )
         }
@@ -509,130 +536,676 @@ private fun MatchHistoryCard(
 internal fun MatchDetailsDialog(
     record: MatchRecord,
     ordinal: Int,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onEditClick: () -> Unit = {}
 ) {
-    val duration = record.durationMinutes?.let {
-        stringResource(R.string.match_duration_minutes, it)
-    } ?: stringResource(R.string.unknown)
-    val result = stringResource(
-        when (record.result) {
-            MatchResult.WIN -> R.string.result_win
-            MatchResult.LOSS -> R.string.result_loss
-            null -> R.string.match_status_ongoing
-        }
-    )
-
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.match_details_title, ordinal)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .heightIn(max = 480.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.section_match_timing),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    MatchDetailValue(
-                        label = stringResource(R.string.start_time_label),
-                        value = record.startTime.ifBlank { stringResource(R.string.unknown) }
-                    )
-                    MatchDetailValue(
-                        label = stringResource(R.string.end_time_label),
-                        value = record.endTime.ifBlank { stringResource(R.string.unknown) }
-                    )
-                    MatchDetailValue(
-                        label = stringResource(R.string.duration_label),
-                        value = duration
-                    )
-                    MatchDetailValue(
-                        label = stringResource(R.string.match_details_result),
-                        value = result
-                    )
-                }
-
-                MatchDetailsTeam(
-                    title = stringResource(R.string.team_radiant),
-                    picks = record.radiantPicks
-                )
-                MatchDetailsTeam(
-                    title = stringResource(R.string.team_dire),
-                    picks = record.direPicks
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_close))
-            }
-        }
-    )
-}
-
-@Composable
-private fun MatchDetailValue(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
         )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f, fill = false)
+    ) {
+        MatchDetailsDialogContent(
+            record = record,
+            ordinal = ordinal,
+            onDismiss = onDismiss,
+            onEditClick = onEditClick
         )
     }
 }
 
 @Composable
-private fun MatchDetailsTeam(title: String, picks: List<HeroPick>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
-        )
-        picks.forEachIndexed { index, pick ->
+internal fun MatchDetailsDialogContent(
+    record: MatchRecord,
+    ordinal: Int,
+    onDismiss: () -> Unit,
+    onEditClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 448.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MatchDetailsHeader(
+                    ordinal = ordinal,
+                    onBackClick = onDismiss,
+                    onEditClick = onEditClick
+                )
+
+                MatchDetailsSummaryCard(record = record)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MatchDetailsTeamCard(
+                        side = TeamSide.RADIANT,
+                        picks = record.radiantPicks,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MatchDetailsTeamCard(
+                        side = TeamSide.DIRE,
+                        picks = record.direPicks,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Surface(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_close),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchDetailsHeader(
+    ordinal: Int,
+    onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val closeDescription = stringResource(R.string.match_details_close_cd)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier
+                    .size(32.dp)
+                    .semantics { contentDescription = closeDescription }
+            ) {
+                DetailsBackArrowIcon(tint = MaterialTheme.colorScheme.onSurface)
+            }
+            Text(
+                text = stringResource(R.string.match_details_title, ordinal),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 20.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Surface(
+            onClick = onEditClick,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.primary,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DetailsEditPencilIcon(tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = stringResource(R.string.edit_match),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchDetailsSummaryCard(
+    record: MatchRecord,
+    modifier: Modifier = Modifier
+) {
+    val playerPick = record.currentPlayerPick()
+    val playerHeroName = playerPick?.second?.displayName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.match_details_unmarked)
+    val playerSide = playerPick?.first
+    val startTimeText = record.startTime.toDisplayTime()
+        .ifBlank { stringResource(R.string.unknown) }
+    val endTimeText = record.endTime.toDisplayTime()
+        .ifBlank { stringResource(R.string.unknown) }
+    val durationText = record.durationMinutes?.let {
+        stringResource(R.string.match_duration_minutes, it)
+    } ?: stringResource(R.string.unknown)
+    val dateText = record.resolveDate().format(MATCH_DATE_DISPLAY_FORMATTER)
+    val isFinished = !record.isOngoing || record.result != null
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = playerHeroName,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (playerSide != null) {
+                        MatchDetailsFactionBadge(side = playerSide)
+                    }
+                }
+
+                MatchDetailsResultPill(result = record.result)
+            }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            Row(modifier = Modifier.fillMaxWidth()) {
+                MatchDetailsMetric(
+                    label = stringResource(R.string.start_time_label),
+                    value = startTimeText,
+                    modifier = Modifier.weight(1f)
+                )
+                MatchDetailsMetric(
+                    label = stringResource(R.string.end_time_label),
+                    value = endTimeText,
+                    modifier = Modifier.weight(1f)
+                )
+                MatchDetailsMetric(
+                    label = stringResource(R.string.duration_label),
+                    value = durationText,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(
-                        R.string.match_details_hero_line,
-                        stringResource(R.string.hero_slot_label, index + 1),
-                        pick.displayName
+                    text = dateText,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontFeatureSettings = "tnum"
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (pick.isCurrentPlayer) {
-                    Text(
-                        text = stringResource(R.string.player_you_tag),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+                Text(
+                    text = stringResource(
+                        if (isFinished) {
+                            R.string.match_status_finished
+                        } else {
+                            R.string.match_status_ongoing
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
 
+@Composable
+private fun MatchDetailsMetric(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.Monospace,
+                fontFeatureSettings = "tnum"
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun MatchDetailsFactionBadge(
+    side: TeamSide,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (side == TeamSide.RADIANT) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
+    val contentColor = if (side == TeamSide.RADIANT) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    }
+    Surface(
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = containerColor,
+        contentColor = contentColor,
+        shape = RoundedCornerShape(6.dp)
+    ) {
+        Text(
+            text = stringResource(
+                if (side == TeamSide.RADIANT) R.string.team_radiant else R.string.team_dire
+            ),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun MatchDetailsResultPill(
+    result: MatchResult?,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = when (result) {
+        MatchResult.WIN -> MaterialTheme.colorScheme.primaryContainer
+        MatchResult.LOSS -> MaterialTheme.colorScheme.errorContainer
+        null -> MaterialTheme.colorScheme.secondaryContainer
+    }
+    val contentColor = when (result) {
+        MatchResult.WIN -> MaterialTheme.colorScheme.onPrimaryContainer
+        MatchResult.LOSS -> MaterialTheme.colorScheme.onErrorContainer
+        null -> MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val textRes = when (result) {
+        MatchResult.WIN -> R.string.result_win
+        MatchResult.LOSS -> R.string.result_loss
+        null -> R.string.match_status_ongoing
+    }
+
+    Surface(
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = containerColor,
+        contentColor = contentColor,
+        shape = CircleShape
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (result == MatchResult.WIN) {
+                DetailsTrophyIcon(tint = contentColor)
+            }
+            Text(
+                text = stringResource(textRes),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun MatchDetailsTeamCard(
+    side: TeamSide,
+    picks: List<HeroPick>,
+    modifier: Modifier = Modifier
+) {
+    val slotCount = maxOf(5, picks.size)
+    val selectedCount = picks.count { it.isSelected }
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MatchDetailsFactionBadge(side = side)
+                Text(
+                    text = stringResource(R.string.team_picks_count, selectedCount),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = FontFamily.Monospace,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+
+            for (index in 0 until slotCount) {
+                MatchDetailsPickRow(
+                    index = index + 1,
+                    pick = picks.getOrNull(index) ?: HeroPick()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchDetailsPickRow(
+    index: Int,
+    pick: HeroPick,
+    modifier: Modifier = Modifier
+) {
+    val isCurrentPlayer = pick.isCurrentPlayer
+    val isSelected = pick.isSelected
+    val containerColor = when {
+        isCurrentPlayer -> MaterialTheme.colorScheme.surfaceContainerHigh
+        !isSelected -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+    val borderColor = if (isCurrentPlayer) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+    val indexColor = when {
+        isCurrentPlayer -> MaterialTheme.colorScheme.primary
+        !isSelected -> MaterialTheme.colorScheme.outline
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val nameColor = if (isSelected) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+    val displayName = if (isSelected) {
+        pick.displayName
+    } else {
+        stringResource(R.string.match_details_unmarked)
+    }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(6.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = index.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily.Monospace,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = indexColor,
+                maxLines = 1
+            )
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Normal
+                ),
+                color = nameColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (isCurrentPlayer) {
+                Text(
+                    text = stringResource(R.string.player_you_tag),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailsBackArrowIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.size(16.dp)) {
+        val strokeWidth = 1.8.dp.toPx()
+        drawLine(
+            color = tint,
+            start = Offset(13.dp.toPx(), 8.dp.toPx()),
+            end = Offset(3.dp.toPx(), 8.dp.toPx()),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round
+        )
+        val chevron = Path().apply {
+            moveTo(7.5.dp.toPx(), 3.5.dp.toPx())
+            lineTo(3.dp.toPx(), 8.dp.toPx())
+            lineTo(7.5.dp.toPx(), 12.5.dp.toPx())
+        }
+        drawPath(
+            path = chevron,
+            color = tint,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+}
+
+@Composable
+private fun DetailsEditPencilIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.size(14.dp)) {
+        val body = Path().apply {
+            moveTo(2.4.dp.toPx(), 9.3.dp.toPx())
+            lineTo(8.5.dp.toPx(), 3.2.dp.toPx())
+            lineTo(10.8.dp.toPx(), 5.5.dp.toPx())
+            lineTo(4.7.dp.toPx(), 11.6.dp.toPx())
+            lineTo(2.0.dp.toPx(), 12.0.dp.toPx())
+            close()
+        }
+        drawPath(path = body, color = tint)
+        val cap = Path().apply {
+            moveTo(9.3.dp.toPx(), 2.4.dp.toPx())
+            lineTo(10.5.dp.toPx(), 1.2.dp.toPx())
+            lineTo(12.8.dp.toPx(), 3.5.dp.toPx())
+            lineTo(11.6.dp.toPx(), 4.7.dp.toPx())
+            close()
+        }
+        drawPath(path = cap, color = tint)
+    }
+}
+
+@Composable
+private fun DetailsTrophyIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.size(13.dp)) {
+        val w = size.width
+        val h = size.height
+        val handleStroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+        val leftHandle = Path().apply {
+            moveTo(w * 0.26f, h * 0.22f)
+            lineTo(w * 0.11f, h * 0.22f)
+            cubicTo(
+                w * 0.11f, h * 0.44f,
+                w * 0.20f, h * 0.50f,
+                w * 0.32f, h * 0.50f
+            )
+        }
+        drawPath(path = leftHandle, color = tint, style = handleStroke)
+
+        val rightHandle = Path().apply {
+            moveTo(w * 0.74f, h * 0.22f)
+            lineTo(w * 0.89f, h * 0.22f)
+            cubicTo(
+                w * 0.89f, h * 0.44f,
+                w * 0.80f, h * 0.50f,
+                w * 0.68f, h * 0.50f
+            )
+        }
+        drawPath(path = rightHandle, color = tint, style = handleStroke)
+
+        val cup = Path().apply {
+            moveTo(w * 0.26f, h * 0.14f)
+            lineTo(w * 0.74f, h * 0.14f)
+            lineTo(w * 0.74f, h * 0.34f)
+            cubicTo(
+                w * 0.74f, h * 0.53f,
+                w * 0.63f, h * 0.62f,
+                w * 0.50f, h * 0.62f
+            )
+            cubicTo(
+                w * 0.37f, h * 0.62f,
+                w * 0.26f, h * 0.53f,
+                w * 0.26f, h * 0.34f
+            )
+            close()
+        }
+        drawPath(path = cup, color = tint)
+
+        drawRect(
+            color = tint,
+            topLeft = Offset(w * 0.44f, h * 0.58f),
+            size = Size(w * 0.12f, h * 0.18f)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.28f, h * 0.74f),
+            size = Size(w * 0.44f, h * 0.13f),
+            cornerRadius = CornerRadius(w * 0.04f, h * 0.04f)
+        )
+    }
+}
+
 private fun String.toDisplayTime(): String =
     MatchRecord.parseDateTime(this)?.format(MATCH_TIME_DISPLAY_FORMATTER) ?: this
+
+private val MATCH_DATE_DISPLAY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)
 
 private val MATCH_TIME_DISPLAY_FORMATTER = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
