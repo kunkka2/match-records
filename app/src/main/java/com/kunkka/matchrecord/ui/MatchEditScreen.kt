@@ -466,9 +466,11 @@ private fun PlayerHeroSelectorCard(
                             shape = InnerFieldShape
                         )
                         .clickable {
+                            val opening = !isEditing
                             query = selectedHeroName
-                            isEditing = !isEditing
-                            expanded = isEditing && heroes.isNotEmpty()
+                            filteredHeroes = HeroSearchMatcher.filter(heroes, selectedHeroName)
+                            isEditing = opening
+                            expanded = opening && heroes.isNotEmpty()
                         }
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -546,7 +548,7 @@ private fun PlayerHeroSelectorCard(
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded && filteredHeroes.isNotEmpty(),
-                                onDismissRequest = {}
+                                onDismissRequest = { expanded = false }
                             ) {
                                 filteredHeroes.forEach { hero ->
                                     DropdownMenuItem(
@@ -554,8 +556,8 @@ private fun PlayerHeroSelectorCard(
                                         onClick = {
                                             query = hero.name
                                             expanded = false
+                                            isEditing = false
                                             onSelectHero(hero, hero.name)
-                                            focusRequester.requestFocus()
                                         }
                                     )
                                 }
